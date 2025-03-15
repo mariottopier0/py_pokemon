@@ -1,0 +1,27 @@
+Tackle:
+  type: "Normal"
+  category: "Physical"
+  power: 40
+  accuracy: 100
+  pp: 35
+
+Growl:
+  type: "Normal"
+  category: "Physical"
+  power: 0
+  accuracy: 100
+  pp: 40
+
+Scratch:
+  type: "Normal"
+  category: "Physical"
+  power: 40
+  accuracy: 100
+  pp: 35
+
+Tail Whip:
+  type: "Normal"
+  category: "Physical"
+  power: 0
+  accuracy: 100
+  pp: 30

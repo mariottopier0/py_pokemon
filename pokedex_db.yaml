@@ -1,0 +1,52 @@
+1:
+  name: Bulbasaur
+  types: 
+    - Grass
+    - Poison
+  hp: 45
+  attack: 49
+  defense: 49
+  speed: 45
+  special: 65
+  inital_moves:
+    - Tackle
+    - Growl
+
+2:
+  name: Charmander
+  types:
+    - Fire
+  hp: 39
+  attack: 52
+  defense: 43
+  speed: 65
+  special: 60
+  inital_moves:
+    - Scratch
+    - Growl
+
+3:
+  name: Squirtle
+  types:
+    - Water
+  hp: 44
+  attack: 48
+  defense: 65
+  speed: 43
+  special: 50
+  inital_moves:
+    - Tackle
+    - Tail Whip
+  
+4:
+  name: Bidoof
+  types:
+    - Normal
+  hp: 59
+  attack: 45
+  defense: 40
+  speed: 31
+  special: 35
+  inital_moves:
+    - Tackle
+    - Growl
