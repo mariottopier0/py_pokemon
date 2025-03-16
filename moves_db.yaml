@@ -5,11 +5,11 @@ Tackle:
   accuracy: 100
   pp: 35
 
-Growl:
-  type: "Normal"
-  category: "Physical"
-  power: 0
-  accuracy: 100
+Withdraw:
+  type: "Water"
+  category: "Status"
+  power: null
+  accuracy: null
   pp: 40
 
 Scratch:
@@ -19,9 +19,37 @@ Scratch:
   accuracy: 100
   pp: 35
 
-Tail Whip:
+Leer:
   type: "Normal"
-  category: "Physical"
-  power: 0
+  category: "Status"
+  power: null
   accuracy: 100
   pp: 30
+
+Pound:
+  type: "Normal"
+  category: "Physical"
+  power: 40
+  accuracy: 100
+  pp: 35
+
+Growl:
+  type: "Normal"
+  category: "Status"
+  power: null
+  accuracy: 100
+  pp: 40
+
+Absorb:
+  type: "Grass"
+  category: "Special"
+  power: 20
+  accuracy: 100
+  pp: 25
+
+Bide:
+  type: "Normal"
+  category: "Physical"
+  power: null
+  accuracy: null
+  pp: 10
