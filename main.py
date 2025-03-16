@@ -1,8 +1,15 @@
 import random
 from ascii_magic import AsciiArt
-from utils import Pokemon_Trainer, Domestic_Pokemon,  Wild_Pokemon, Move, COLORS
+from basics import Pokemon_Trainer, Domestic_Pokemon,  Wild_Pokemon, Move, COLORS
 
 colors = COLORS()
+
+def main() :
+    # check if there is a save file
+    # if there is not initialize a new game and set the initial state to Start
+    # if there is load the save file and set the initial state to the last state
+
+    pass
 
 def main() :
     pokeom_logo = AsciiArt.from_image("pokemon_logo.jpg")
