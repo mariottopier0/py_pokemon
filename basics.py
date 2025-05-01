@@ -1,38 +1,29 @@
 import math
-import yaml
 import random
+from utils import COLORS, load_dbs
 
-with open("pokedex_db.yaml", "r") as file :
-    pokedex_db = yaml.safe_load(file)
-
-with open("moves_db.yaml", "r") as file :
-    move_db = yaml.safe_load(file)
-
-class COLORS :
-    RED = '\033[38;5;88m'
-    GREEN = '\033[38;5;36m'
-    YELLOW = '\033[0;38;5;11m'
-    RESET = '\033[0m'
+pokemon_db, move_db, items_db = load_dbs()
 colors = COLORS()
-
 class PokemonTrainer :
-    def __init__(self):
-        self.items = {"Pokeball": 10, "Potion": 10}
+    def __init__(self, name:str = None) :
+        self.inventory = {"pokeball": 10, "potion": 10}
         self.money = 1000
         self.stored_pokemon = []
-        self.name = input("\nWelcome to a new adventure! What is your name?\n\t")
-        print(f"\nNice to meet you {self.name}, now it's time to choose your first pokemon!")
-
         self.pokemon_party = []
-        options = {1 : 'Turtwig', 4 : 'Chimchar', 7 : 'Piplup'}
-        print("Here are your options: ")
-        for opt in options.values() :
-            print(" - ", opt)
-        starter = input("Which Pokemon would you like to choose? [type the name] ")
-        starter_id = [key for key, value in options.items() if value.lower() == starter][0]
-        self.add_pokemon(DomesticPokemon(starter_id, level=5))
-        print("\nYou chose: ", self.pokemon_party[0])
 
+        if not name :
+            self.name = input("\nWelcome to a new adventure! What is your name?\n\t")
+            print(f"\nNice to meet you {self.name}, now it's time to choose your first pokemon!")
+            options = {1 : 'Turtwig', 4 : 'Chimchar', 7 : 'Piplup'}
+            print("Here are your options: ")
+            for opt in options.values() :
+                print(" - ", opt)
+            starter = input("Which Pokemon would you like to choose? [type the name] ")
+            while starter not in [value.lower() for value in options.values()] :
+                starter = input("Maybe there was a typo. Please try again. [type the name] ")
+            starter_id = [key for key, value in options.items() if value.lower() == starter][0]
+            self.add_pokemon(DomesticPokemon(starter_id, level=5))
+    
     def __str__(self) :
         return f"Trainer: {self.name}"
 
@@ -42,26 +33,28 @@ class PokemonTrainer :
     def add_pokemon(self, pokemon) :
         if (len(self.pokemon_party) < 6) :
             self.pokemon_party.append(pokemon)
+            print(f"\t{pokemon} has been added to your party!")
         else:
-            pokemon_out = input("Your party is full. Which pokemon would you like to replace?\n\t")
-            for i, p in enumerate(self.pokemon_party) :
-                print(i, ":", p)
-            self.pokemon_party.remove(pokemon_out)       # for now it is eliminated, in the future it will be sent to the PC
-            self.pokemon_party.append(pokemon)
+            self.stored_pokemon.append(pokemon)
+            print(f"\t{pokemon} has been stored in your PC!")
 
 class Pokemon :
     __id_counter = 0
 
-    def __init__(self, pokedex_number:int) :
+    def __init__(self, pokedex_number:int, hp=None) :
         Pokemon.__id_counter += 1
         self.id = Pokemon.__id_counter
         self.pokedex_number = pokedex_number
-        self.pokemon_name = pokedex_db[pokedex_number]["name"]
+        self.pokemon_name = pokemon_db[pokedex_number]["name"]
         self.level = 1
-        self.types = pokedex_db[pokedex_number]["types"]
-        self.base_stats = {"hp": pokedex_db[pokedex_number]["hp"], "attack": pokedex_db[pokedex_number]["attack"],
-                           "defense": pokedex_db[pokedex_number]["defense"], "speed": pokedex_db[pokedex_number]["speed"],
-                           "special_attack": pokedex_db[pokedex_number]["special_attack"], "special_defense": pokedex_db[pokedex_number]["special_defense"]}
+        self.types = pokemon_db[pokedex_number]["types"]
+        if hp :
+            self.hp = hp
+        else :
+            self.hp = pokemon_db[pokedex_number]["hp"]
+        self.base_stats = {"hp": pokemon_db[pokedex_number]["hp"], "attack": pokemon_db[pokedex_number]["attack"],
+                           "defense": pokemon_db[pokedex_number]["defense"], "speed": pokemon_db[pokedex_number]["speed"],
+                           "special_attack": pokemon_db[pokedex_number]["special_attack"], "special_defense": pokemon_db[pokedex_number]["special_defense"]}
         self.moves = set()
     
     def __eq__(self, other) :
@@ -96,34 +89,32 @@ class Pokemon :
     def use_move(self, move, other) :
         if move.pp == 0 :
             print(f"{self.pokemon_name} has no PP left for {move.name}!")
-            return 2
         move.pp -= 1
         if move.category.lower() == "status" :
-            print(f"{self.pokemon_name} used {move.name}!")
-            return 1
-        prob = random.random()
-        if (prob < move.accuracy) :
-            stability = 1.5 if move.type in self.types else 1
-            critical = 2 if prob < (self.base_stats["speed"] / 512) else 1
-            mod = stability * critical * random.uniform(0.85, 1)
-            damage = math.floor(((2 * self.level + 10) / 250 * (self.base_stats["attack"] / other.base_stats["defense"]) * move.power + 2) * mod)
-            other.base_stats["hp"] -= damage
-            print(f"{self.pokemon_name} used {move.name}! It dealt {colors.RED}{damage}{colors.RESET} damage!")
-            return 1
+            print(f"\t{self.pokemon_name} used {move.name}!")
         else :
-            print(f"{self.pokemon_name} missed!")
-            return 1
+            prob = random.random()
+            if (prob < move.accuracy) :
+                stability = 1.5 if move.type in self.types else 1
+                prob = random.random()
+                critical = 2 if prob < (self.base_stats["speed"] / 512) else 1
+                mod = stability * critical * random.uniform(0.85, 1)
+                damage = math.floor((((2 * self.level + 10) / 250) * (self.base_stats["attack"] / other.base_stats["defense"]) * move.power + 2) * mod)
+                other.hp -= damage
+                print(f"\t{self.pokemon_name} used {move.name}! It dealt {colors.RED}{damage}{colors.RESET} damage!")
+            else :
+                print(f"\t{self.pokemon_name} missed!")
 
 class DomesticPokemon(Pokemon) :
-    def __init__(self, pokedex_number:int, level:int=1, moves:list=None) :
-        super().__init__(pokedex_number)
+    def __init__(self, pokedex_number:int, level:int=1, moves:list=None, hp:int=None) :
+        super().__init__(pokedex_number, hp)
         self.nickname = self.give_nickname()
         self.level = level
         if moves :
             self.moves = {Move(move) for move in moves}
         else :
-            self.moves = {Move(inital_move) for inital_move in pokedex_db[pokedex_number]["initial_moves"]}
-    
+            self.moves = {Move(inital_move) for inital_move in pokemon_db[pokedex_number]["initial_moves"]}
+
     def give_nickname(self) :
         if (input("Do you want to give your pokemon a nickname? [yes, no] ").upper() == "YES") :
             return input("What is your pokemon's nickname? ")
@@ -131,19 +122,24 @@ class DomesticPokemon(Pokemon) :
             return self.pokemon_name
     
     def __str__(self) :
-        return f"[{self.pokedex_number}] {self.pokemon_name} ({self.nickname}) level {self.level}"
+        return f"{self.pokemon_name} ({self.nickname})"
 
     def __repr__(self):
         return f"Domestic_Pokemon({self.pokedex_number}, {self.level}, {[move.name for move in self.moves]})"
+    
+    def get_stats_short(self) :
+        return f"[{self.pokedex_number}] {self.pokemon_name} ({self.nickname}) level {self.level}"
 
 class WildPokemon(Pokemon) :
-    def __init__(self, pokedex_number:int) :
-        super().__init__(pokedex_number)
-        self.moves = [Move(inital_move) for inital_move in pokedex_db[pokedex_number]["initial_moves"]]
-    
-    def __str__(self) :
-        return f"[{self.pokedex_number}] Wild {self.pokemon_name} level {self.level}"
+    def __init__(self, pokedex_number:int, hp:int=None) :
+        super().__init__(pokedex_number, hp)
+        self.moves = [Move(inital_move) for inital_move in pokemon_db[pokedex_number]["initial_moves"]]
 
+    def __str__(self) :
+        return f"wild {self.pokemon_name}"
+
+    def get_stats_short(self) :
+        return f"[{self.pokedex_number}] Wild {self.pokemon_name} level {self.level}"
 class Move :
     def __init__(self, move_name:str) :
         self.name = move_name
@@ -164,7 +160,7 @@ class Move :
         return hash(self.name)
     
     def __str__(self) :
-        return f"{self.name} [{self.type}]"
+        return f"{self.name} [{self.type} - {self.category}]"
 
     def __repr__(self) :
         return f"Move({self.name})"

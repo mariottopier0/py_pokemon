@@ -1,11 +1,8 @@
 # python_SE
 
-## Asignment 1
+## Asignment 2
 
-1. Create the main classes (Pokemon Trainer, Pokemon Character)
-2. Manage the combat (implement the useMove() method)
-3. Implement a Main() to:
-
-  - Ask the user to create his Pokemon Trainer;
-  - Instantiate some Pokemon Characters;
-  - Collaudate the combat functionality.
+1. Create the character (similar to the Assignment 1)
+2. Manage the Story (explore, go to Pokemon Center, etc.)
+3. Manage a full Battle with a wild Pokemon
+4. Implement a Main() for testing
