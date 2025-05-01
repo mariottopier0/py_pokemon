@@ -1,3 +1,5 @@
+import os
+import json
 import yaml
 class COLORS :
     RED = '\033[38;5;88m'
@@ -7,13 +9,41 @@ class COLORS :
 colors = COLORS()
 
 def load_dbs() :
-    with open("pokedex_db.yaml", "r") as file :
-        pokedex_db = yaml.safe_load(file)
+    pokemons_db = {}
+    with open(os.path.join("json_dbs", "pokemons.json"), "r") as f :
+        for line in f :
+            p = json.loads(line)
+            pokedex_number = p.pop("national_pokedex_number")
+            pokemons_db[pokedex_number] = p
 
-    with open("moves_db.yaml", "r") as file :
-        move_db = yaml.safe_load(file)
+    moves_db = {}
+    with open(os.path.join("json_dbs", "moves.json"), "r") as f :
+        for line in f :
+            m = json.loads(line)
+            if m["power"] :
+                m.pop("effect", None)
+                m.pop("effects", None)
+                m.pop("changes", None)
+                name = m.pop("name")
+                moves_db[name] = m
+
+    effects_db = {}
+    with open(os.path.join("json_dbs", "type_effectiveness.json"), "r") as f :
+        for line in f :
+            e = json.loads(line)
+            attacking_type = e.pop("attack")
+            if attacking_type not in effects_db :
+                effects_db[attacking_type] = {e["defend"]: e["effectiveness"]}
+            else :
+                effects_db[attacking_type].update( {e["defend"]: e["effectiveness"]})
 
     with open("items_db.yaml", "r") as file :
         items_db = yaml.safe_load(file)
     
-    return pokedex_db, move_db, items_db
+    return pokemons_db, moves_db, items_db, effects_db
+
+if __name__ == "__main__" :
+    pokemons_db, moves_db, items_db, effects_db = load_dbs()
+
+    for key, value in effects_db.items() :
+        print(f"{key}: {value}")

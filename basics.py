@@ -2,7 +2,7 @@ import math
 import random
 from utils import COLORS, load_dbs
 
-pokemon_db, move_db, items_db = load_dbs()
+pokemons_db, moves_db, items_db, effects_db = load_dbs()
 colors = COLORS()
 class PokemonTrainer :
     def __init__(self, name:str = None) :
@@ -45,16 +45,14 @@ class Pokemon :
         Pokemon.__id_counter += 1
         self.id = Pokemon.__id_counter
         self.pokedex_number = pokedex_number
-        self.pokemon_name = pokemon_db[pokedex_number]["name"]
+        self.pokemon_name = pokemons_db[pokedex_number]["name"]
         self.level = 1
-        self.types = pokemon_db[pokedex_number]["types"]
+        self.types = pokemons_db[pokedex_number]["types"]
         if hp :
             self.hp = hp
         else :
-            self.hp = pokemon_db[pokedex_number]["hp"]
-        self.base_stats = {"hp": pokemon_db[pokedex_number]["hp"], "attack": pokemon_db[pokedex_number]["attack"],
-                           "defense": pokemon_db[pokedex_number]["defense"], "speed": pokemon_db[pokedex_number]["speed"],
-                           "special_attack": pokemon_db[pokedex_number]["special_attack"], "special_defense": pokemon_db[pokedex_number]["special_defense"]}
+            self.hp = pokemons_db[pokedex_number]["baseStats"]["hp"]
+        self.base_stats = pokemons_db[pokedex_number]["baseStats"]
         self.moves = set()
     
     def __eq__(self, other) :
@@ -98,7 +96,8 @@ class Pokemon :
                 stability = 1.5 if move.type in self.types else 1
                 prob = random.random()
                 critical = 2 if prob < (self.base_stats["speed"] / 512) else 1
-                mod = stability * critical * random.uniform(0.85, 1)
+                eff = math.prod(effects_db[move.type][t] for t in other.types)      
+                mod = stability * eff * critical * random.uniform(0.85, 1)
                 damage = math.floor((((2 * self.level + 10) / 250) * (self.base_stats["attack"] / other.base_stats["defense"]) * move.power + 2) * mod)
                 other.hp -= damage
                 print(f"\t{self.pokemon_name} used {move.name}! It dealt {colors.RED}{damage}{colors.RESET} damage!")
@@ -113,7 +112,9 @@ class DomesticPokemon(Pokemon) :
         if moves :
             self.moves = {Move(move) for move in moves}
         else :
-            self.moves = {Move(inital_move) for inital_move in pokemon_db[pokedex_number]["initial_moves"]}
+            learnable_moves = {name: stats for name, stats in moves_db.items()  if stats['type'] == 'normal' or stats['type'] in self.types}
+            selected_moves = random.sample(list(learnable_moves.keys()), 2)
+            self.moves = {Move(inital_move) for inital_move in selected_moves}
 
     def give_nickname(self) :
         if (input("Do you want to give your pokemon a nickname? [yes, no] ").upper() == "YES") :
@@ -133,7 +134,9 @@ class DomesticPokemon(Pokemon) :
 class WildPokemon(Pokemon) :
     def __init__(self, pokedex_number:int, hp:int=None) :
         super().__init__(pokedex_number, hp)
-        self.moves = [Move(inital_move) for inital_move in pokemon_db[pokedex_number]["initial_moves"]]
+        learnable_moves = {name: stats for name, stats in moves_db.items()  if stats['type'] == 'normal' or stats['type'] in self.types}
+        selected_moves = random.sample(list(learnable_moves.keys()), 2)
+        self.moves = {Move(inital_move) for inital_move in selected_moves}
 
     def __str__(self) :
         return f"wild {self.pokemon_name}"
@@ -143,11 +146,11 @@ class WildPokemon(Pokemon) :
 class Move :
     def __init__(self, move_name:str) :
         self.name = move_name
-        self.type = move_db[move_name]["type"]
-        self.category = move_db[move_name]["category"]
-        self.power = move_db[move_name]["power"]
-        self.accuracy = move_db[move_name]["accuracy"]
-        self.pp = move_db[move_name]["pp"]
+        self.type = moves_db[move_name]["type"]
+        self.category = moves_db[move_name]["category"]
+        self.power = moves_db[move_name]["power"]
+        self.accuracy = moves_db[move_name]["accuracy"]
+        self.pp = moves_db[move_name]["pp"]
     
     def __eq__(self, other) :
         if isinstance(other, str) :

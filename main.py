@@ -6,7 +6,7 @@ from utils import load_dbs
 from game_engine import GameEngine
 import networkx as nx
 
-pokemon_db, move_db, items_db = load_dbs()
+pokemons_db, moves_db, items_db, effects_db = load_dbs()
 
 def main() :
     # Print the logo
