@@ -20,7 +20,7 @@ def load_dbs() :
     with open(os.path.join("json_dbs", "moves.json"), "r") as f :
         for line in f :
             m = json.loads(line)
-            if m["power"] :
+            if m["power"] and m["accuracy"] :
                 m.pop("effect", None)
                 m.pop("effects", None)
                 m.pop("changes", None)
@@ -45,5 +45,5 @@ def load_dbs() :
 if __name__ == "__main__" :
     pokemons_db, moves_db, items_db, effects_db = load_dbs()
 
-    for key, value in effects_db.items() :
+    for key, value in pokemons_db.items() :
         print(f"{key}: {value}")

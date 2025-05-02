@@ -1,38 +1,37 @@
 import os
 import time
 import random
-from ascii_magic import AsciiArt
-from utils import load_dbs
-from game_engine import GameEngine
 import networkx as nx
+from utils import load_dbs
+from plots import plot_random_mode
+from game_engine import GameEngineRandom
 
 pokemons_db, moves_db, items_db, effects_db = load_dbs()
 
 def main() :
-    # Print the logo
-    pokeom_logo = AsciiArt.from_image("pykemon_logo.jpg")
-    pokeom_logo.to_terminal()
-
-    saved_games = os.listdir("saves")
-    if saved_games :
-        print("\nThere are saved games available. Do you want to load saved game? [y/n]")
-        load_game = input("")
-        if load_game.lower() == "y" :
-            print("\nWhich game do you want to load?")
-            for i, game in enumerate(saved_games) :
-                print(f"{i+1} - {game}")
-            game_choice = input("Type the number of the game you want to load: ")
-            while not game_choice.isdigit() or int(game_choice) < 1 or int(game_choice) > len(saved_games) :
-                game_choice = input("Please type a valid number: ")
-            game_engine = GameEngine(from_file=True, filename=saved_games[int(game_choice)-1])
-        else :
-            game_engine = GameEngine()
-    else :
-        game_engine = GameEngine()
-
-    while game_engine.state != game_engine.get_final_states() :
-        game_engine.eval_current()
-        game_engine.state = game_engine.update()
+    N_games = 500
+    N_battles = 200
+    results = {1 : {"wild_pokemons": [], "victory" : [], "losses": [], "n_turns" : [], "hps": []},
+               4 : {"wild_pokemons": [], "victory" : [], "losses": [], "n_turns" : [], "hps": []},
+               7 : {"wild_pokemons": [], "victory" : [], "losses": [], "n_turns" : [], "hps": []}}
+    for starter_id in [1, 4, 7] :
+        print(f"Starting game with starter id: {starter_id}")
+        for i in range(N_games) :
+            game_engine = GameEngineRandom(N_battles=N_battles)
+            while game_engine.state not in game_engine.get_final_states() :
+                if game_engine.state.name == "start" :
+                    game_engine.eval_current(starter_id=starter_id)
+                else : 
+                    game_engine.eval_current()
+                game_engine.state = game_engine.update()
+            results[starter_id]["wild_pokemons"].append(game_engine.wild_pokemons)
+            results[starter_id]["victory"] += game_engine.victories
+            results[starter_id]["losses"] += game_engine.losses
+            results[starter_id]["n_turns"].append(game_engine.n_turns)
+            results[starter_id]["hps"].append(game_engine.hps)
+    
+    plot_random_mode(results, N_games=N_games, N_battles=N_battles)
+    print("Random game mode finished!")
 
 if __name__ == "__main__" :
     main()
