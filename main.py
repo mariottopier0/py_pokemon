@@ -17,6 +17,8 @@ def main() :
     if saved_games :
         print("\nThere are saved games available. Do you want to load saved game? [y/n]")
         load_game = input("")
+        while load_game.lower() not in ["y", "n"] :
+            load_game = input("Please type 'y' or 'n': ")
         if load_game.lower() == "y" :
             print("\nWhich game do you want to load?")
             for i, game in enumerate(saved_games) :

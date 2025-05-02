@@ -159,11 +159,11 @@ class Battle(State) :
 
         battle = True
         while battle:
-            print(f"Your Pokemon's HP: {colors.YELLOW}{pokemon_battle.hp}{colors.RESET}")
-            print(f"Wild Pokemon's HP: {colors.YELLOW}{wild_pokemon.hp}{colors.RESET}")
+            print(f"{pokemon_battle.get_name_battle()} HPs: {colors.YELLOW}{pokemon_battle.hp}{colors.RESET}")
+            print(f"{wild_pokemon.get_name_battle()} HP: {colors.YELLOW}{wild_pokemon.hp}{colors.RESET}")
             
             # Choose what to do
-            options = ["Use a move", "Use an item", "Run"]
+            options = ["Use a move", "Use an item", "Change pokemon", "Run"]
             print("\nWhat would you like to do?")
             for i, option in enumerate(options) :
                 print(i+1, ":", option)
@@ -223,6 +223,21 @@ class Battle(State) :
                     print(f"\t{colors.GREEN}{GameEngine.trainer.pokemon_party[choice_pokemon-1]} has been healed!{colors.RESET}")
                     wild_pokemon.use_move(random.choice(wild_pokemon.moves), pokemon_battle)
             
+            # Change pokemon
+            elif choice_option == 3 :
+                available_pokemons = [pokemon for pokemon in GameEngine.trainer.pokemon_party if pokemon.hp > 0 and pokemon != pokemon_battle]
+                if len(available_pokemons) == 0 :
+                    print(f"\t{colors.RED}You don't have any available Pokemon!{colors.RESET}")
+                    continue
+                else :
+                    print("\nChoose a new Pokemon to battle.")
+                    for i, pokemon in enumerate(available_pokemons) :
+                        print(i+1, ":", pokemon)
+                    choice_pokemon = super().user_input("int", "Which Pokemon would you like to use? [type the number] ", range(1, len(GameEngine.trainer.pokemon_party)+1))
+                    pokemon_battle = available_pokemons[choice_pokemon-1]
+                    print(f"\t{pokemon_battle} has been selected!")
+                    wild_pokemon.use_move(random.choice(wild_pokemon.moves), pokemon_battle)
+                    
             # Try to run
             else :
                 prob_run_away = random.random()

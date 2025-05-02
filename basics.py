@@ -59,9 +59,10 @@ class Pokemon :
     
     def __eq__(self, other) :
         if isinstance(other, str) :
-            return self.name.lower() == other.lower()
+            return self.pokemon_name.lower() == other.lower()
         if isinstance(other, Pokemon) :
-            return self.name.lower() == other.name.lower()
+            return self.id == other.id
+
         return False
     
     def __hash__(self) :
@@ -129,6 +130,9 @@ class DomesticPokemon(Pokemon) :
     
     def get_stats_short(self) :
         return f"[{self.pokedex_number}] {self.pokemon_name} ({self.nickname}) level {self.level}"
+    
+    def get_name_battle(self) :
+        return f"{self.pokemon_name} ({self.nickname}) L.{self.level}"
 
 class WildPokemon(Pokemon) :
     def __init__(self, pokedex_number:int, hp:int=None) :
@@ -140,6 +144,9 @@ class WildPokemon(Pokemon) :
 
     def get_stats_short(self) :
         return f"[{self.pokedex_number}] Wild {self.pokemon_name} level {self.level}"
+    
+    def get_name_battle(self) :
+        return f"Wild {self.pokemon_name} L.{self.level}"
 class Move :
     def __init__(self, move_name:str) :
         self.name = move_name

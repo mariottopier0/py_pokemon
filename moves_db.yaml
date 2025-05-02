@@ -53,3 +53,10 @@ Bide:
   power: null
   accuracy: null
   pp: 10
+
+Growth:
+  type: "Grass"
+  category: "Status"
+  power: null
+  accuracy: null
+  pp: 20
