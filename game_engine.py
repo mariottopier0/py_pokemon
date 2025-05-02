@@ -240,6 +240,9 @@ class Battle(State) :
                 healthy_pokemons = [pokemon for pokemon in GameEngine.trainer.pokemon_party if pokemon.base_stats['hp'] > 0]
                 if len(healthy_pokemons) == 0 :
                     print("All your Pokemons are exausted! Returning to the Pokemon Center.")
+                    battle = False
+                    print(f"\t{colors.RED}You lost the battle!{colors.RESET}")
+                    print(f"\t{colors.YELLOW}You have been returned to the Pokemon Center!{colors.RESET}")
                     self.outcome = pokemon_centre
                 else :
                     print("\nChoose a new Pokemon to battle.")
