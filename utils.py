@@ -48,6 +48,7 @@ class Pokemon :
         self.pokemon_name = pokedex_db[pokedex_number]["name"]
         self.level = 1
         self.types = pokedex_db[pokedex_number]["types"]
+        self.hp = pokedex_db[pokedex_number]["hp"]
         self.base_stats = {"hp": pokedex_db[pokedex_number]["hp"], "attack": pokedex_db[pokedex_number]["attack"],
                            "defense": pokedex_db[pokedex_number]["defense"], "speed": pokedex_db[pokedex_number]["speed"],
                            "special_attack": pokedex_db[pokedex_number]["special_attack"], "special_defense": pokedex_db[pokedex_number]["special_defense"]}
@@ -70,7 +71,7 @@ class Pokemon :
         return f"Pokemon({self.pokedex_number})"
     
     def stats(self) :
-        print(f"{self.pokemon_name}\n\tLevel: {self.level}\n\tHP: {self.base_stats['hp']}\n\tAttack: {self.base_stats['attack']}\n\tDefense: {self.base_stats['defense']}\n\tSpeed: {self.base_stats['speed']}\n\tSpecial: {self.base_stats['special']}")
+        print(f"{self.pokemon_name}\n\tLevel: {self.level}\n\tHP: {self.hp}\n\tAttack: {self.base_stats['attack']}\n\tDefense: {self.base_stats['defense']}\n\tSpeed: {self.base_stats['speed']}\n\tSpecial: {self.base_stats['special']}")
     
     def learn_move(self, move) :
         if (len(self.moves) < 4) :
@@ -95,8 +96,8 @@ class Pokemon :
             stability = 1.5 if move.type in self.types else 1
             critical = 2 if prob < (self.base_stats["speed"] / 512) else 1
             mod = stability * critical * random.uniform(0.85, 1)
-            damage = math.floor(((2 * self.level + 10) / 250 * (self.base_stats["attack"] / other.base_stats["defense"]) * move.power + 2) * mod)
-            other.base_stats["hp"] -= damage
+            damage = math.floor(( ((2 * self.level + 10) / 250) * (self.base_stats["attack"] / other.base_stats["defense"]) * move.power + 2) * mod)
+            other.hp -= damage
             print(f"{self.pokemon_name} used {move.name}! It dealt {colors.RED}{damage}{colors.RESET} damage!")
             return 1
         else :
