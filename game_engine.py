@@ -125,6 +125,7 @@ class Battle(State) :
                 victory = True
                 loss = False
             if pokemon_battle.hp < 0 :
+                pokemon_battle.hp = 0
                 battle = False
                 loss = True
                 victory = False
@@ -132,10 +133,10 @@ class Battle(State) :
         
         # update stats
         engine.n_battles += 1
-        engine.wild_pokemons.append(wild_pokemon.name)
+        engine.wild_pokemons.append(wild_pokemon.pokedex_number)
         engine.n_turns.append(n_turns)
         engine.hps.append(pokemon_battle.hp / pokemon_battle.base_stats['hp'])
-        engine.victorie.append(victory)
+        engine.victories.append(victory)
         engine.losses.append(loss)
 
     def update(self, *args, **kargs) :
