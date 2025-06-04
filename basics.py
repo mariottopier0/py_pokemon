@@ -11,7 +11,7 @@ class PokemonTrainer :
         self.stored_pokemon = []
         self.pokemon_party = []
         self.name = "Ash"
-        self.add_pokemon(Pokemon(starter_id))
+        self.add_pokemon(starter_id)
     
     def __str__(self) :
         return f"Trainer: {self.name}"
@@ -19,7 +19,8 @@ class PokemonTrainer :
     def __repr__(self) :
         return f"Pokemon_Trainer({self.name})"
 
-    def add_pokemon(self, pokemon) :
+    def add_pokemon(self, pokemon_id:int) :
+        pokemon = Pokemon(pokemon_id)
         if (len(self.pokemon_party) < 6) :
             self.pokemon_party.append(pokemon)
         else:
@@ -27,21 +28,23 @@ class PokemonTrainer :
 class Pokemon :
     __id_counter = 0
 
-    def __init__(self, pokedex_number:int, hp=None) :
+    def __init__(self, pokedex_number:int, hp:int=None) :
         Pokemon.__id_counter += 1
         self.id = Pokemon.__id_counter
         self.pokedex_number = pokedex_number
         self.name = pokemons_db[pokedex_number]["name"]
-        self.level = 1
         self.types = pokemons_db[pokedex_number]["types"]
-        if hp :
-            self.hp = hp
-        else :
-            self.hp = pokemons_db[pokedex_number]["baseStats"]["hp"]
+        self.level = random.randint(1, 20)
         self.base_stats = pokemons_db[pokedex_number]["baseStats"]
+        self.acting_stats = {stat : math.floor(self.base_stats[stat] * 2 * (self.level / 100)) + 5 for stat in [ "attack", "defense", "speed", "special"]}
+        self.acting_stats.update({"hp" : math.floor(self.base_stats["hp"] * 2 * (self.level / 100)) + self.level + 10})
         learnable_moves = {name: stats for name, stats in moves_db.items() if stats['type'] == 'normal' or stats['type'] in self.types}
         selected_moves = random.sample(list(learnable_moves.keys()), 2)
         self.moves = {Move(inital_move) for inital_move in selected_moves}
+        if hp :
+            self.hp = hp
+        else :
+            self.hp = self.acting_stats["hp"]
 
     def __eq__(self, other) :
         if isinstance(other, str) :
@@ -60,7 +63,7 @@ class Pokemon :
         return f"Pokemon({self.pokedex_number})"
     
     def stats(self) :
-        print(f"{self.name}\n\tLevel: {self.level}\n\tHP: {self.base_stats['hp']}\n\tAttack: {self.base_stats['attack']}\n\tDefense: {self.base_stats['defense']}\n\tSpeed: {self.base_stats['speed']}\n\tSpecial: {self.base_stats['special']}")
+        print(f"{self.name}\n\tLevel: {self.level}\n\tHP: {self.acting_stats['hp']}\n\tAttack: {self.acting_stats['attack']}\n\tDefense: {self.acting_stats['defense']}\n\tSpeed: {self.acting_stats['speed']}\n\tSpecial: {self.acting_stats['special']}")
     
     def learn_move(self, move) :
         self.moves.add(Move(move))
@@ -70,13 +73,15 @@ class Pokemon :
         if (prob < move.accuracy) :
             stability = 1.5 if move.type in self.types else 1
             prob = random.random()
-            critical = 2 if prob < (self.base_stats["speed"] / 512) else 1
+            critical = 2 if prob < (self.acting_stats["speed"] / 512) else 1
             eff = math.prod(effects_db[move.type][t] for t in other.types)      
             mod = stability * eff * critical * random.uniform(0.85, 1)
-            damage = math.floor((((2 * self.level + 10) / 250) * (self.base_stats["attack"] / other.base_stats["defense"]) * move.power + 2) * mod)
+            damage = math.floor((((2 * self.level + 10) / 250) * (self.acting_stats["attack"] / other.acting_stats["defense"]) * move.power + 2) * mod)
             other.hp -= damage
         else :
             pass
+
+        return damage
 
 class DomesticPokemon(Pokemon) :
     def __init__(self, pokedex_number:int, level:int=1, hp:int=None) :

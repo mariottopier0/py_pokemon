@@ -112,14 +112,21 @@ class Battle(State) :
         super().__init__(name)
 
     def run(self, engine, *args, **kargs) :
+        turns_hps = []
+        turns_move = []
+        turns_damage = []
         random_pokemon_id = random.choice(list(pokemons_db.keys()))
         wild_pokemon = Pokemon(random_pokemon_id)
         pokemon_battle = engine.trainer.pokemon_party[0]
         battle = True
         n_turns = 0
-        while battle:
-            pokemon_battle.use_move(random.choice(list(pokemon_battle.moves)), wild_pokemon)
+        while battle :
+            pokemon_move = random.choice(list(pokemon_battle.moves))
+            damage = pokemon_battle.use_move(pokemon_move, wild_pokemon)
             wild_pokemon.use_move(random.choice(list(wild_pokemon.moves)), pokemon_battle)
+            turns_hps.extend(pokemon_battle.hp)
+            turns_move.extend(pokemon_move.name)
+            turns_damage.extend(damage)
             if wild_pokemon.hp < 0 :
                 battle = False
                 victory = True
@@ -135,9 +142,12 @@ class Battle(State) :
         engine.n_battles += 1
         engine.wild_pokemons.append(wild_pokemon.pokedex_number)
         engine.n_turns.append(n_turns)
-        engine.hps.append(pokemon_battle.hp / pokemon_battle.base_stats['hp'])
+        engine.final_hps.append(pokemon_battle.hp / pokemon_battle.base_stats['hp'])
         engine.victories.append(victory)
         engine.losses.append(loss)
+        engine.turns_hps.append(turns_hps)
+        engine.turns_move.append(turns_move)
+        engine.turns_damage.append(turns_damage)
 
     def update(self, *args, **kargs) :
         return pokemon_centre
@@ -179,7 +189,11 @@ class GameEngineRandom() :
         self.victories = []
         self.losses = []
         self.n_turns = []
-        self.hps = []
+        self.final_hps = []
+        # new stats
+        self.turns_hps = []
+        self.turns_move = []
+        self.turns_damage = []
 
         trainer = None
         self.n_battles = 0
