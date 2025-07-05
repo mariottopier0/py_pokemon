@@ -124,9 +124,9 @@ class Battle(State) :
             pokemon_move = random.choice(list(pokemon_battle.moves))
             damage = pokemon_battle.use_move(pokemon_move, wild_pokemon)
             wild_pokemon.use_move(random.choice(list(wild_pokemon.moves)), pokemon_battle)
-            turns_hps.extend(pokemon_battle.hp)
-            turns_move.extend(pokemon_move.name)
-            turns_damage.extend(damage)
+            turns_hps.append(pokemon_battle.hp)
+            turns_move.append(pokemon_move.name)
+            turns_damage.append(damage)
             if wild_pokemon.hp < 0 :
                 battle = False
                 victory = True

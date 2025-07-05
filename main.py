@@ -10,8 +10,8 @@ from game_engine import GameEngineRandom
 pokemons_db, moves_db, items_db, effects_db = load_dbs()
 
 def main() :
-    N_games = 500       # number of games for each starter pokemon
-    N_battles = 200     # number of battles in each game
+    N_games = 1       # number of games for each starter pokemon
+    N_battles = 5     # number of battles in each game
     starter_pokemons = {1: "Bulbasaur", 4: "Charmander", 7: "Squirtle"}
     results = {starter_id : {"wild_pokemons": np.zeros(shape=(N_games, N_battles)), "victories" : np.zeros(shape=(N_games, N_battles)),
                              "losses": np.zeros(shape=(N_games, N_battles)), "n_turns" : np.zeros(shape=(N_games, N_battles)),
