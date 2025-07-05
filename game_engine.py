@@ -121,28 +121,31 @@ class Battle(State) :
         battle = True
         n_turns = 0
         while battle :
+            turns_hps.append(pokemon_battle.hp / pokemon_battle.acting_stats['hp'])
             pokemon_move = random.choice(list(pokemon_battle.moves))
             damage = pokemon_battle.use_move(pokemon_move, wild_pokemon)
-            wild_pokemon.use_move(random.choice(list(wild_pokemon.moves)), pokemon_battle)
-            turns_hps.append(pokemon_battle.hp)
-            turns_move.append(pokemon_move.name)
-            turns_damage.append(damage)
             if wild_pokemon.hp < 0 :
+                turns_hps.append(pokemon_battle.hp / pokemon_battle.acting_stats['hp'])
                 battle = False
                 victory = True
                 loss = False
+            wild_pokemon.use_move(random.choice(list(wild_pokemon.moves)), pokemon_battle)
             if pokemon_battle.hp < 0 :
+                turns_hps.append(0)
                 pokemon_battle.hp = 0
                 battle = False
                 loss = True
                 victory = False
+            turns_move.append(pokemon_move.name)
+            turns_damage.append(damage)
             n_turns += 1
         
         # update stats
         engine.n_battles += 1
         engine.wild_pokemons.append(wild_pokemon.pokedex_number)
+        engine.wild_pokemons_level.append(wild_pokemon.level)
         engine.n_turns.append(n_turns)
-        engine.final_hps.append(pokemon_battle.hp / pokemon_battle.base_stats['hp'])
+        engine.final_hps.append(pokemon_battle.hp / pokemon_battle.acting_stats['hp'])
         engine.victories.append(victory)
         engine.losses.append(loss)
         engine.turns_hps.append(turns_hps)
@@ -162,7 +165,7 @@ class PokemonStore(State) :
 class PokemonCentre(State) :
     def run(self, engine, *args, **kargs) :
         for pokemon in engine.trainer.pokemon_party :
-            pokemon.hp = pokemon.base_stats['hp']
+            pokemon.hp = pokemon.acting_stats['hp']
 
     def update(self, engine, *args, **kargs) :
         return story
@@ -194,8 +197,9 @@ class GameEngineRandom() :
         self.turns_hps = []
         self.turns_move = []
         self.turns_damage = []
+        self.wild_pokemons_level = []
 
-        trainer = None
+        self.trainer = None
         self.n_battles = 0
         self.N_battles = N_battles
         self.G = nx.MultiDiGraph()

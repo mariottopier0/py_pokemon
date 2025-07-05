@@ -79,7 +79,7 @@ class Pokemon :
             damage = math.floor((((2 * self.level + 10) / 250) * (self.acting_stats["attack"] / other.acting_stats["defense"]) * move.power + 2) * mod)
             other.hp -= damage
         else :
-            pass
+            damage = 0
 
         return damage
 

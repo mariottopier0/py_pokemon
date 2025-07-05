@@ -20,7 +20,7 @@ def load_dbs() :
     with open(os.path.join("json_dbs", "moves.json"), "r") as f :
         for line in f :
             m = json.loads(line)
-            if m["power"] and m["accuracy"] :
+            if m["power"] is not None and m["accuracy"] is not None :
                 m.pop("effect", None)
                 m.pop("effects", None)
                 m.pop("changes", None)
