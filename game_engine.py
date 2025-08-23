@@ -120,11 +120,11 @@ class Battle(State) :
         while battle:
             pokemon_battle.use_move(random.choice(list(pokemon_battle.moves)), wild_pokemon)
             wild_pokemon.use_move(random.choice(list(wild_pokemon.moves)), pokemon_battle)
-            if wild_pokemon.hp < 0 :
+            if wild_pokemon.hp <= 0 :
                 battle = False
                 victory = True
                 loss = False
-            if pokemon_battle.hp < 0 :
+            if pokemon_battle.hp <= 0 :
                 pokemon_battle.hp = 0
                 battle = False
                 loss = True

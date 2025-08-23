@@ -20,7 +20,7 @@ def load_dbs() :
     with open(os.path.join("json_dbs", "moves.json"), "r") as f :
         for line in f :
             m = json.loads(line)
-            if m["power"] and m["accuracy"] :
+            if m["power"] is not None and m["accuracy"] is not None:
                 m.pop("effect", None)
                 m.pop("effects", None)
                 m.pop("changes", None)
@@ -33,9 +33,9 @@ def load_dbs() :
             e = json.loads(line)
             attacking_type = e.pop("attack")
             if attacking_type not in effects_db :
-                effects_db[attacking_type] = {e["defend"]: e["effectiveness"]}
+                effects_db[attacking_type] = {e["defend"] : e["effectiveness"]}
             else :
-                effects_db[attacking_type].update( {e["defend"]: e["effectiveness"]})
+                effects_db[attacking_type].update( {e["defend"] : e["effectiveness"]})
 
     with open("items_db.yaml", "r") as file :
         items_db = yaml.safe_load(file)

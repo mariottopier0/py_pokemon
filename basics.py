@@ -39,7 +39,7 @@ class Pokemon :
         else :
             self.hp = pokemons_db[pokedex_number]["baseStats"]["hp"]
         self.base_stats = pokemons_db[pokedex_number]["baseStats"]
-        learnable_moves = {name: stats for name, stats in moves_db.items() if stats['type'] == 'normal' or stats['type'] in self.types}
+        learnable_moves = {name : stats for name, stats in moves_db.items() if stats['type'] == 'normal' or stats['type'] in self.types}
         selected_moves = random.sample(list(learnable_moves.keys()), 2)
         self.moves = {Move(inital_move) for inital_move in selected_moves}
 
@@ -54,7 +54,7 @@ class Pokemon :
         return hash(self.name)
     
     def __str__(self) :
-        return f"[{self.pokedex_number}] {self.name} level {self.level}"
+        return f"[{self.pokedex_number}] {self.name} ({', '.join(self.types)}) level {self.level}"
 
     def __repr__(self) :
         return f"Pokemon({self.pokedex_number})"
@@ -71,10 +71,10 @@ class Pokemon :
             stability = 1.5 if move.type in self.types else 1
             prob = random.random()
             critical = 2 if prob < (self.base_stats["speed"] / 512) else 1
-            eff = math.prod(effects_db[move.type][t] for t in other.types)      
+            eff = math.prod(effects_db[move.type][t] for t in other.types)
             mod = stability * eff * critical * random.uniform(0.85, 1)
             damage = math.floor((((2 * self.level + 10) / 250) * (self.base_stats["attack"] / other.base_stats["defense"]) * move.power + 2) * mod)
-            other.hp -= damage
+            other.hp -= min(damage, other.hp)
         else :
             pass
 
@@ -134,9 +134,12 @@ class Move :
         return f"Move({self.name})"
 
 if __name__ == "__main__" :
-    pokemon_1 = Pokemon(1)
-    print(pokemon_1)
+    bulbasaur = Pokemon(1)
+    bulbasaur.moves = {Move('mega drain'), Move('scratch')}
+    charmander = Pokemon(4)
+    charmander.moves = {Move('ember'), Move('scratch')}
 
-    for move in pokemon_1.moves :
-        print(move)
-        print(move.accuracy)
+    print('charmender uses ember on bulbasaur')
+    charmander.use_move(Move('ember'), bulbasaur)
+    print('bulabasaur uses mega drain on charmander')
+    bulbasaur.use_move(Move('mega drain'), charmander)
