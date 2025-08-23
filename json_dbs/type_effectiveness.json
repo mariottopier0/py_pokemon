@@ -11,7 +11,7 @@
 {"attack": "normal", "defend": "psychic", "effectiveness": 1}
 {"attack": "normal", "defend": "bug", "effectiveness": 1}
 {"attack": "normal", "defend": "rock", "effectiveness": 0.5}
-{"attack": "normal", "defend": "ghost", "effectiveness": 0}
+{"attack": "normal", "defend": "ghost", "effectiveness": 0.5}
 {"attack": "normal", "defend": "dragon", "effectiveness": 1}
 {"attack": "normal", "defend": "steel", "effectiveness": 0.5}
 {"attack": "normal", "defend": "fairy", "effectiveness": 1}

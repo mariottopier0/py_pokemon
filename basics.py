@@ -58,7 +58,7 @@ class Pokemon :
         return hash(self.name)
     
     def __str__(self) :
-        return f"[{self.pokedex_number}] {self.name} level {self.level}"
+        return f"[{self.pokedex_number}] {self.name} ({', '.join(self.types)}) level {self.level}"
 
     def __repr__(self) :
         return f"Pokemon({self.pokedex_number})"
@@ -82,7 +82,7 @@ class Pokemon :
         else :
             damage = 0
 
-        return damage
+        return None
 
 class DomesticPokemon(Pokemon) :
     def __init__(self, pokedex_number:int, level:int=1, hp:int=None) :
