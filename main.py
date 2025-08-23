@@ -33,7 +33,6 @@ def main() :
             results[starter_id]["victories"][i, :] = game_engine.victories
             results[starter_id]["losses"][i, :] = game_engine.losses
             results[starter_id]["n_turns"][i, :] = game_engine.n_turns
-            #results[starter_id]["final_hps"][i, :] = game_engine.final_hps
 
             results[starter_id]["turns_hps"][i] = game_engine.turns_hps
             results[starter_id]["turns_move"][i] = game_engine.turns_move
@@ -47,9 +46,6 @@ def main() :
     plot_pie_pokemon_types(results, N_games=N_games, N_battles=N_battles)
     plot_damage(results, N_games=N_games, N_battles=N_battles)
     plot_victories_by_level_type(results, N_games=N_games, N_battles=N_battles)
-    #plot_cum_victories(results, N_games=N_games, N_battles=N_battles)
-    #plot_turns_and_hps(results, N_games=N_games, N_battles=N_battles)
-    #plot_wild_pokemons_stats(results, N_games=N_games, N_battles=N_battles)
     print("Plotting finished, results saved in ./plots directory.")
 
 if __name__ == "__main__" :

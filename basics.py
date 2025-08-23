@@ -1,5 +1,6 @@
 import math
 import random
+
 from utils import COLORS, load_dbs
 
 pokemons_db, moves_db, items_db, effects_db = load_dbs()
@@ -36,9 +37,9 @@ class Pokemon :
         self.types = pokemons_db[pokedex_number]["types"]
         self.level = random.randint(1, 20)
         self.base_stats = pokemons_db[pokedex_number]["baseStats"]
-        self.acting_stats = {stat : math.floor(self.base_stats[stat] * 2 * (self.level / 100)) + 5 for stat in [ "attack", "defense", "speed", "special"]}
+        self.acting_stats = {stat : (math.floor(self.base_stats[stat] * 2 * (self.level / 100)) + 5) for stat in ["attack", "defense", "speed", "special"]}
         self.acting_stats.update({"hp" : math.floor(self.base_stats["hp"] * 2 * (self.level / 100)) + self.level + 10})
-        learnable_moves = {name: stats for name, stats in moves_db.items() if stats['type'] == 'normal' or stats['type'] in self.types}
+        learnable_moves = {name : stats for name, stats in moves_db.items() if stats['type'] == 'normal' or stats['type'] in self.types}
         selected_moves = random.sample(list(learnable_moves.keys()), 2)
         self.moves = {Move(inital_move) for inital_move in selected_moves}
         if hp :
@@ -77,7 +78,7 @@ class Pokemon :
             eff = math.prod(effects_db[move.type][t] for t in other.types)      
             mod = stability * eff * critical * random.uniform(0.85, 1)
             damage = math.floor((((2 * self.level + 10) / 250) * (self.acting_stats["attack"] / other.acting_stats["defense"]) * move.power + 2) * mod)
-            other.hp -= damage
+            other.hp -= min(damage, other.hp)
         else :
             damage = 0
 

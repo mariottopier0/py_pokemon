@@ -33,9 +33,9 @@ def load_dbs() :
             e = json.loads(line)
             attacking_type = e.pop("attack")
             if attacking_type not in effects_db :
-                effects_db[attacking_type] = {e["defend"]: e["effectiveness"]}
+                effects_db[attacking_type] = {e["defend"] : e["effectiveness"]}
             else :
-                effects_db[attacking_type].update( {e["defend"]: e["effectiveness"]})
+                effects_db[attacking_type].update( {e["defend"] : e["effectiveness"]})
 
     with open("items_db.yaml", "r") as file :
         items_db = yaml.safe_load(file)
@@ -43,7 +43,8 @@ def load_dbs() :
     return pokemons_db, moves_db, items_db, effects_db
 
 if __name__ == "__main__" :
+    import random
     pokemons_db, moves_db, items_db, effects_db = load_dbs()
 
-    for key, value in pokemons_db.items() :
-        print(f"{key}: {value}")
+    print(pokemons_db.loc[1]['types'])
+    print(random.sample(list(moves_db.loc[lambda df : df['type'].isin(['grass', 'poison']) | (df['type'] == 'normal')].index), 2))
