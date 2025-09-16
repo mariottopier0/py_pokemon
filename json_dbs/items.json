@@ -1,0 +1,8 @@
+{
+    "potion" : 20,
+    "super_potion" : 100,
+    "hyper_potion" : 250,
+    "pokeball" : 50,
+    "great_ball" : 150,
+    "ultra_ball" : 300
+}

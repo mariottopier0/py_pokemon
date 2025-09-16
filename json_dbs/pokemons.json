@@ -6,14 +6,14 @@
 {"national_pokedex_number": 144, "name": "articuno", "types": ["ice", "flying"], "baseStats": {"hp": 90, "attack": 85, "defense": 100, "speed": 85, "special": 125}, "locations": ["Cerulean City"]}
 {"national_pokedex_number": 15, "name": "beedrill", "types": ["bug", "poison"], "baseStats": {"hp": 65, "attack": 80, "defense": 40, "speed": 75, "special": 45}, "locations": ["Viridian City", "Pewter City"]}
 {"national_pokedex_number": 69, "name": "bellsprout", "types": ["grass", "poison"], "baseStats": {"hp": 50, "attack": 75, "defense": 35, "speed": 40, "special": 70}, "locations": ["Cerulean City", "Celadon City"]}
-{"national_pokedex_number": 9, "name": "blastoise", "types": ["water"], "baseStats": {"hp": 79, "attack": 83, "defense": 100, "speed": 78, "special": 85}, "locations": ["Pallet Town"]}
-{"national_pokedex_number": 1, "name": "bulbasaur", "types": ["grass", "poison"], "baseStats": {"hp": 45, "attack": 49, "defense": 49, "speed": 45, "special": 65}, "locations": ["Pallet Town"]}
+{"national_pokedex_number": 9, "name": "blastoise", "types": ["water"], "baseStats": {"hp": 79, "attack": 83, "defense": 100, "speed": 78, "special": 85}, "locations": []}
+{"national_pokedex_number": 1, "name": "bulbasaur", "types": ["grass", "poison"], "baseStats": {"hp": 45, "attack": 49, "defense": 49, "speed": 45, "special": 65}, "locations": []}
 {"national_pokedex_number": 12, "name": "butterfree", "types": ["bug", "flying"], "baseStats": {"hp": 60, "attack": 45, "defense": 50, "speed": 70, "special": 80}, "locations": ["Viridian City", "Pewter City"]}
-{"national_pokedex_number": 10, "name": "caterpie", "types": ["bug"], "baseStats": {"hp": 45, "attack": 30, "defense": 35, "speed": 45, "special": 20}, "locations": ["Viridian City", "Pewter City"]}
+{"national_pokedex_number": 10, "name": "caterpie", "types": ["bug"], "baseStats": {"hp": 45, "attack": 30, "defense": 35, "speed": 45, "special": 20}, "locations": ["Pallet Town", "Viridian City", "Pewter City"]}
 {"national_pokedex_number": 113, "name": "chansey", "types": ["normal"], "baseStats": {"hp": 250, "attack": 5, "defense": 5, "speed": 50, "special": 105}, "locations": ["Fuchsia City", "Cerulean City"]}
-{"national_pokedex_number": 6, "name": "charizard", "types": ["fire", "flying"], "baseStats": {"hp": 78, "attack": 84, "defense": 78, "speed": 100, "special": 85}, "locations": ["Pallet Town"]}
-{"national_pokedex_number": 4, "name": "charmander", "types": ["fire"], "baseStats": {"hp": 39, "attack": 52, "defense": 43, "speed": 65, "special": 50}, "locations": ["Pallet Town"]}
-{"national_pokedex_number": 5, "name": "charmeleon", "types": ["fire"], "baseStats": {"hp": 58, "attack": 64, "defense": 58, "speed": 80, "special": 65}, "locations": ["Pallet Town"]}
+{"national_pokedex_number": 6, "name": "charizard", "types": ["fire", "flying"], "baseStats": {"hp": 78, "attack": 84, "defense": 78, "speed": 100, "special": 85}, "locations": []}
+{"national_pokedex_number": 4, "name": "charmander", "types": ["fire"], "baseStats": {"hp": 39, "attack": 52, "defense": 43, "speed": 65, "special": 50}, "locations": []}
+{"national_pokedex_number": 5, "name": "charmeleon", "types": ["fire"], "baseStats": {"hp": 58, "attack": 64, "defense": 58, "speed": 80, "special": 65}, "locations": []}
 {"national_pokedex_number": 36, "name": "clefable", "types": ["fairy"], "baseStats": {"hp": 95, "attack": 70, "defense": 73, "speed": 60, "special": 85}, "locations": ["Cerulean City"]}
 {"national_pokedex_number": 35, "name": "clefairy", "types": ["fairy"], "baseStats": {"hp": 70, "attack": 45, "defense": 48, "speed": 35, "special": 60}, "locations": ["Cerulean City"]}
 {"national_pokedex_number": 91, "name": "cloyster", "types": ["water", "ice"], "baseStats": {"hp": 50, "attack": 95, "defense": 180, "speed": 70, "special": 85}, "locations": ["Cerulean City", "Cinnabar Island"]}
@@ -54,7 +54,7 @@
 {"national_pokedex_number": 106, "name": "hitmonlee", "types": ["fighting"], "baseStats": {"hp": 50, "attack": 120, "defense": 53, "speed": 87, "special": 35}, "locations": ["Saffron City"]}
 {"national_pokedex_number": 116, "name": "horsea", "types": ["water"], "baseStats": {"hp": 30, "attack": 40, "defense": 70, "speed": 60, "special": 70}, "locations": ["Fuchsia City", "Cinnabar Island"]}
 {"national_pokedex_number": 97, "name": "hypno", "types": ["psychic"], "baseStats": {"hp": 85, "attack": 73, "defense": 70, "speed": 67, "special": 115}, "locations": ["Cerulean City", "Lavender Town"]}
-{"national_pokedex_number": 2, "name": "ivysaur", "types": ["grass", "poison"], "baseStats": {"hp": 60, "attack": 62, "defense": 63, "speed": 60, "special": 80}, "locations": ["Pallet Town"]}
+{"national_pokedex_number": 2, "name": "ivysaur", "types": ["grass", "poison"], "baseStats": {"hp": 60, "attack": 62, "defense": 63, "speed": 60, "special": 80}, "locations": []}
 {"national_pokedex_number": 39, "name": "jigglypuff", "types": ["normal", "fairy"], "baseStats": {"hp": 115, "attack": 45, "defense": 20, "speed": 20, "special": 25}, "locations": ["Cerulean City"]}
 {"national_pokedex_number": 135, "name": "jolteon", "types": ["electric"], "baseStats": {"hp": 65, "attack": 65, "defense": 60, "speed": 130, "special": 110}, "locations": ["Celadon City"]}
 {"national_pokedex_number": 124, "name": "jynx", "types": ["ice", "psychic"], "baseStats": {"hp": 65, "attack": 50, "defense": 35, "speed": 95, "special": 95}, "locations": ["Cerulean City"]}
@@ -100,7 +100,7 @@
 {"national_pokedex_number": 53, "name": "persian", "types": ["normal"], "baseStats": {"hp": 65, "attack": 70, "defense": 60, "speed": 115, "special": 65}, "locations": ["Vermilion City", "Celadon City"]}
 {"national_pokedex_number": 18, "name": "pidgeot", "types": ["normal", "flying"], "baseStats": {"hp": 83, "attack": 80, "defense": 75, "speed": 91, "special": 70}, "locations": ["Viridian City", "Pewter City"]}
 {"national_pokedex_number": 17, "name": "pidgeotto", "types": ["normal", "flying"], "baseStats": {"hp": 63, "attack": 60, "defense": 55, "speed": 71, "special": 50}, "locations": ["Viridian City", "Pewter City"]}
-{"national_pokedex_number": 16, "name": "pidgey", "types": ["normal", "flying"], "baseStats": {"hp": 40, "attack": 45, "defense": 40, "speed": 56, "special": 35}, "locations": ["Viridian City", "Pewter City"]}
+{"national_pokedex_number": 16, "name": "pidgey", "types": ["normal", "flying"], "baseStats": {"hp": 40, "attack": 45, "defense": 40, "speed": 56, "special": 35}, "locations": ["Pallet Town", "Viridian City", "Pewter City"]}
 {"national_pokedex_number": 25, "name": "pikachu", "types": ["electric"], "baseStats": {"hp": 35, "attack": 55, "defense": 30, "speed": 90, "special": 50}, "locations": ["Viridian City"]}
 {"national_pokedex_number": 127, "name": "pinsir", "types": ["bug"], "baseStats": {"hp": 65, "attack": 125, "defense": 100, "speed": 85, "special": 55}, "locations": ["Fuchsia City"]}
 {"national_pokedex_number": 60, "name": "poliwag", "types": ["water"], "baseStats": {"hp": 40, "attack": 50, "defense": 40, "speed": 90, "special": 40}, "locations": ["Cerulean City", "Fuchsia City"]}
@@ -113,7 +113,7 @@
 {"national_pokedex_number": 26, "name": "raichu", "types": ["electric"], "baseStats": {"hp": 60, "attack": 90, "defense": 55, "speed": 100, "special": 90}, "locations": ["Vermilion City"]}
 {"national_pokedex_number": 78, "name": "rapidash", "types": ["fire"], "baseStats": {"hp": 65, "attack": 100, "defense": 70, "speed": 105, "special": 80}, "locations": ["Cinnabar Island"]}
 {"national_pokedex_number": 20, "name": "raticate", "types": ["normal"], "baseStats": {"hp": 55, "attack": 81, "defense": 60, "speed": 97, "special": 50}, "locations": ["Viridian City", "Cerulean City"]}
-{"national_pokedex_number": 19, "name": "rattata", "types": ["normal"], "baseStats": {"hp": 30, "attack": 56, "defense": 35, "speed": 72, "special": 25}, "locations": ["Viridian City", "Cerulean City"]}
+{"national_pokedex_number": 19, "name": "rattata", "types": ["normal"], "baseStats": {"hp": 30, "attack": 56, "defense": 35, "speed": 72, "special": 25}, "locations": ["Pallet Town", "Viridian City", "Cerulean City"]}
 {"national_pokedex_number": 112, "name": "rhydon", "types": ["ground", "rock"], "baseStats": {"hp": 105, "attack": 130, "defense": 120, "speed": 40, "special": 45}, "locations": ["Fuchsia City"]}
 {"national_pokedex_number": 111, "name": "rhyhorn", "types": ["ground", "rock"], "baseStats": {"hp": 80, "attack": 85, "defense": 95, "speed": 25, "special": 30}, "locations": ["Fuchsia City"]}
 {"national_pokedex_number": 27, "name": "sandshrew", "types": ["ground"], "baseStats": {"hp": 50, "attack": 75, "defense": 85, "speed": 40, "special": 30}, "locations": ["Cerulean City"]}
@@ -127,7 +127,7 @@
 {"national_pokedex_number": 79, "name": "slowpoke", "types": ["water", "psychic"], "baseStats": {"hp": 90, "attack": 65, "defense": 65, "speed": 15, "special": 40}, "locations": ["Cerulean City", "Cinnabar Island"]}
 {"national_pokedex_number": 143, "name": "snorlax", "types": ["normal"], "baseStats": {"hp": 160, "attack": 110, "defense": 65, "speed": 30, "special": 65}, "locations": ["Celadon City", "Vermilion City"]}
 {"national_pokedex_number": 21, "name": "spearow", "types": ["normal", "flying"], "baseStats": {"hp": 40, "attack": 60, "defense": 30, "speed": 70, "special": 31}, "locations": ["Viridian City", "Cerulean City"]}
-{"national_pokedex_number": 7, "name": "squirtle", "types": ["water"], "baseStats": {"hp": 44, "attack": 48, "defense": 65, "speed": 43, "special": 50}, "locations": ["Pallet Town"]}
+{"national_pokedex_number": 7, "name": "squirtle", "types": ["water"], "baseStats": {"hp": 44, "attack": 48, "defense": 65, "speed": 43, "special": 50}, "locations": []}
 {"national_pokedex_number": 121, "name": "starmie", "types": ["water", "psychic"], "baseStats": {"hp": 60, "attack": 75, "defense": 85, "speed": 115, "special": 100}, "locations": ["Cerulean City", "Cinnabar Island"]}
 {"national_pokedex_number": 120, "name": "staryu", "types": ["water"], "baseStats": {"hp": 30, "attack": 45, "defense": 55, "speed": 85, "special": 70}, "locations": ["Cerulean City", "Cinnabar Island"]}
 {"national_pokedex_number": 114, "name": "tangela", "types": ["grass"], "baseStats": {"hp": 65, "attack": 55, "defense": 115, "speed": 60, "special": 100}, "locations": ["Fuchsia City"]}
@@ -137,12 +137,12 @@
 {"national_pokedex_number": 134, "name": "vaporeon", "types": ["water"], "baseStats": {"hp": 130, "attack": 65, "defense": 60, "speed": 65, "special": 110}, "locations": ["Celadon City"]}
 {"national_pokedex_number": 49, "name": "venomoth", "types": ["bug", "poison"], "baseStats": {"hp": 70, "attack": 65, "defense": 60, "speed": 90, "special": 90}, "locations": ["Fuchsia City"]}
 {"national_pokedex_number": 48, "name": "venonat", "types": ["bug", "poison"], "baseStats": {"hp": 60, "attack": 55, "defense": 50, "speed": 45, "special": 40}, "locations": ["Fuchsia City"]}
-{"national_pokedex_number": 3, "name": "venusaur", "types": ["grass", "poison"], "baseStats": {"hp": 80, "attack": 82, "defense": 83, "speed": 80, "special": 100}, "locations": ["Pallet Town"]}
+{"national_pokedex_number": 3, "name": "venusaur", "types": ["grass", "poison"], "baseStats": {"hp": 80, "attack": 82, "defense": 83, "speed": 80, "special": 100}, "locations": []}
 {"national_pokedex_number": 71, "name": "victreebel", "types": ["grass", "poison"], "baseStats": {"hp": 80, "attack": 105, "defense": 65, "speed": 70, "special": 100}, "locations": ["Celadon City"]}
 {"national_pokedex_number": 45, "name": "vileplume", "types": ["grass", "poison"], "baseStats": {"hp": 75, "attack": 80, "defense": 85, "speed": 50, "special": 100}, "locations": ["Cerulean City", "Celadon City"]}
 {"national_pokedex_number": 100, "name": "voltorb", "types": ["electric"], "baseStats": {"hp": 40, "attack": 30, "defense": 50, "speed": 100, "special": 55}, "locations": ["Vermilion City", "Cerulean City"]}
 {"national_pokedex_number": 37, "name": "vulpix", "types": ["fire"], "baseStats": {"hp": 38, "attack": 41, "defense": 40, "speed": 65, "special": 65}, "locations": ["Cinnabar Island"]}
-{"national_pokedex_number": 8, "name": "wartortle", "types": ["water"], "baseStats": {"hp": 59, "attack": 63, "defense": 80, "speed": 58, "special": 65}, "locations": ["Pallet Town"]}
+{"national_pokedex_number": 8, "name": "wartortle", "types": ["water"], "baseStats": {"hp": 59, "attack": 63, "defense": 80, "speed": 58, "special": 65}, "locations": [""]}
 {"national_pokedex_number": 13, "name": "weedle", "types": ["bug", "poison"], "baseStats": {"hp": 40, "attack": 35, "defense": 30, "speed": 50, "special": 20}, "locations": ["Viridian City", "Pewter City"]}
 {"national_pokedex_number": 70, "name": "weepinbell", "types": ["grass", "poison"], "baseStats": {"hp": 65, "attack": 90, "defense": 50, "speed": 55, "special": 85}, "locations": ["Cerulean City", "Celadon City"]}
 {"national_pokedex_number": 110, "name": "weezing", "types": ["poison"], "baseStats": {"hp": 65, "attack": 90, "defense": 120, "speed": 60, "special": 85}, "locations": ["Celadon City", "Cinnabar Island"]}

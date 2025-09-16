@@ -2,7 +2,7 @@
   "Pallet Town": {
     "level_range": {
       "min": 2,
-      "max": 8
+      "max": 6
     },
     "description": "Starting town where trainers begin their journey"
   },
