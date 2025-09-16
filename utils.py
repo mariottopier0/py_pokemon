@@ -37,14 +37,14 @@ def load_dbs() :
             else :
                 effects_db[attacking_type].update( {e["defend"] : e["effectiveness"]})
 
+    with open(os.path.join("json_dbs", "locations.json"), "r") as f :
+        locations_db = json.load(f)
+    
     with open("items_db.yaml", "r") as file :
         items_db = yaml.safe_load(file)
     
-    return pokemons_db, moves_db, items_db, effects_db
+    return pokemons_db, moves_db, effects_db, locations_db, items_db
 
 if __name__ == "__main__" :
-    import random
-    pokemons_db, moves_db, items_db, effects_db = load_dbs()
-
-    print(pokemons_db.loc[1]['types'])
-    print(random.sample(list(moves_db.loc[lambda df : df['type'].isin(['grass', 'poison']) | (df['type'] == 'normal')].index), 2))
+    pokemons_db, moves_db, effects_db, locations_db, items_db = load_dbs()
+    print(type(locations_db))

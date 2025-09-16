@@ -5,9 +5,10 @@ from sklearn.preprocessing import MultiLabelBinarizer, MinMaxScaler
 from sklearn.model_selection import train_test_split
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.linear_model import LogisticRegression
-# from sklearn.svm import SVC
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import matthews_corrcoef
+from sklearn.metrics import matthews_corrcoef, roc_auc_score, roc_curve
+
+import matplotlib.pyplot as plt
 
 def main() :
     # Load the data
@@ -50,6 +51,13 @@ def main() :
     model.fit(x_train, y_train)
     predictions = model.predict(x_test)
     print("Random Forest MCC:", matthews_corrcoef(y_test, predictions))
+    print("ROC AUC:", roc_auc_score(y_test, predictions))
+    fpr, tpr, thresholds = roc_curve(y_test, model.predict_proba(x_test)[:, 1])
+    plt.plot(fpr, tpr)
+    plt.xlabel("FPR")
+    plt.ylabel("TPR")
+    plt.title("ROC Curve")
+    plt.savefig("plots/roc_curve.png")
     if matthews_corrcoef(y_test, predictions) > mcc :
         mcc = matthews_corrcoef(y_test, predictions)
         with open('model.pkl', 'wb') as f:
@@ -57,44 +65,3 @@ def main() :
 
 if __name__ == "__main__" :
     main()
-
-if False :
-    ## SVM linear
-    model = SVC(kernel='linear', random_state=42)
-    model.fit(x_train, y_train)
-    predictions = model.predict(x_test)
-    print("Linear SVM MCC:", matthews_corrcoef(y_test, predictions))
-    if matthews_corrcoef(y_test, predictions) > mcc :
-        mcc = matthews_corrcoef(y_test, predictions)
-        with open('model.pkl', 'wb') as f:
-            pickle.dump(model, f)
-
-    ## SVM rbf
-    model = SVC(kernel='rbf', random_state=42)
-    model.fit(x_train, y_train)
-    predictions = model.predict(x_test)
-    print("RBF SVM MCC:", matthews_corrcoef(y_test, predictions))
-    if matthews_corrcoef(y_test, predictions) > mcc :
-        mcc = matthews_corrcoef(y_test, predictions)
-        with open('model.pkl', 'wb') as f:
-            pickle.dump(model, f)
-
-    ## SVM poly
-    model = SVC(kernel='poly', degree=3, random_state=42)
-    model.fit(x_train, y_train)
-    predictions = model.predict(x_test)
-    print("Poly SVM MCC:", matthews_corrcoef(y_test, predictions))
-    if matthews_corrcoef(y_test, predictions) > mcc :
-        mcc = matthews_corrcoef(y_test, predictions)
-        with open('model.pkl', 'wb') as f:
-            pickle.dump(model, f)
-
-    ## SVM sigmoid
-    model = SVC(kernel='sigmoid', random_state=42)
-    model.fit(x_train, y_train)
-    predictions = model.predict(x_test)
-    print("Sigmoid SVM MCC:", matthews_corrcoef(y_test, predictions))
-    if matthews_corrcoef(y_test, predictions) > mcc :
-        mcc = matthews_corrcoef(y_test, predictions)
-        with open('model.pkl', 'wb') as f:
-            pickle.dump(model, f)

@@ -1,0 +1,79 @@
+{
+  "Pallet Town": {
+    "level_range": {
+      "min": 2,
+      "max": 8
+    },
+    "description": "Starting town where trainers begin their journey"
+  },
+  "Viridian City": {
+    "level_range": {
+      "min": 8,
+      "max": 15
+    },
+    "description": "First major city with access to Viridian Forest"
+  },
+  "Pewter City": {
+    "level_range": {
+      "min": 10,
+      "max": 20
+    },
+    "description": "Rock-type Gym location with mountainous terrain"
+  },
+  "Cerulean City": {
+    "level_range": {
+      "min": 15,
+      "max": 25
+    },
+    "description": "Water-type Gym location with diverse aquatic areas"
+  },
+  "Vermilion City": {
+    "level_range": {
+      "min": 18,
+      "max": 30
+    },
+    "description": "Electric-type Gym location and major port city"
+  },
+  "Lavender Town": {
+    "level_range": {
+      "min": 20,
+      "max": 35
+    },
+    "description": "Spooky town known for Ghost-type Pokémon"
+  },
+  "Celadon City": {
+    "level_range": {
+      "min": 22,
+      "max": 40
+    },
+    "description": "Grass-type Gym location and shopping district"
+  },
+  "Fuchsia City": {
+    "level_range": {
+      "min": 25,
+      "max": 45
+    },
+    "description": "Poison-type Gym location with Safari Zone access"
+  },
+  "Saffron City": {
+    "level_range": {
+      "min": 30,
+      "max": 50
+    },
+    "description": "Psychic-type Gym location and central metropolis"
+  },
+  "Cinnabar Island": {
+    "level_range": {
+      "min": 40,
+      "max": 60
+    },
+    "description": "Fire-type Gym location on volcanic island"
+  },
+  "Indigo Plateau": {
+    "level_range": {
+      "min": 50,
+      "max": 70
+    },
+    "description": "Elite Four and Champion location for highest level trainers"
+  }
+}

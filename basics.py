@@ -3,42 +3,22 @@ import random
 
 from utils import COLORS, load_dbs
 
-pokemons_db, moves_db, items_db, effects_db = load_dbs()
+pokemons_db, moves_db, effects_db, locations_db, items_db = load_dbs()
 colors = COLORS()
-class PokemonTrainer :
-    def __init__(self, starter_id:int=None) :
-        self.inventory = {"pokeball": 10, "potion": 10}
-        self.money = 1000
-        self.stored_pokemon = []
-        self.pokemon_party = []
-        self.name = "Ash"
-        self.add_pokemon(starter_id)
-    
-    def __str__(self) :
-        return f"Trainer: {self.name}"
 
-    def __repr__(self) :
-        return f"Pokemon_Trainer({self.name})"
-
-    def add_pokemon(self, pokemon_id:int) :
-        pokemon = Pokemon(pokemon_id)
-        if (len(self.pokemon_party) < 6) :
-            self.pokemon_party.append(pokemon)
-        else:
-            self.stored_pokemon.append(pokemon)
 class Pokemon :
-    __id_counter = 0
+    _id_counter = 0
 
-    def __init__(self, pokedex_number:int, hp:int=None) :
-        Pokemon.__id_counter += 1
-        self.id = Pokemon.__id_counter
+    def __init__(self, pokedex_number:int, level:int, hp:int=None) :
+        Pokemon._id_counter += 1
+        self.id = Pokemon._id_counter
         self.pokedex_number = pokedex_number
         self.name = pokemons_db[pokedex_number]["name"]
+        self.level = level
+        self.exp = 0
         self.types = pokemons_db[pokedex_number]["types"]
-        self.level = random.randint(1, 20)
         self.base_stats = pokemons_db[pokedex_number]["baseStats"]
-        self.acting_stats = {stat : (math.floor(self.base_stats[stat] * 2 * (self.level / 100)) + 5) for stat in ["attack", "defense", "speed", "special"]}
-        self.acting_stats.update({"hp" : math.floor(self.base_stats["hp"] * 2 * (self.level / 100)) + self.level + 10})
+        self.compute_acting_stats()
         learnable_moves = {name : stats for name, stats in moves_db.items() if stats['type'] == 'normal' or stats['type'] in self.types}
         selected_moves = random.sample(list(learnable_moves.keys()), 2)
         self.moves = {Move(inital_move) for inital_move in selected_moves}
@@ -66,6 +46,10 @@ class Pokemon :
     def stats(self) :
         print(f"{self.name}\n\tLevel: {self.level}\n\tHP: {self.acting_stats['hp']}\n\tAttack: {self.acting_stats['attack']}\n\tDefense: {self.acting_stats['defense']}\n\tSpeed: {self.acting_stats['speed']}\n\tSpecial: {self.acting_stats['special']}")
     
+    def compute_acting_stats(self) :
+        self.acting_stats = {stat : (math.floor(self.base_stats[stat] * 2 * (self.level / 100)) + 5) for stat in ["attack", "defense", "speed", "special"]}
+        self.acting_stats.update({"hp" : math.floor(self.base_stats["hp"] * 2 * (self.level / 100)) + self.level + 10})
+    
     def learn_move(self, move) :
         self.moves.add(Move(move))
 
@@ -85,16 +69,23 @@ class Pokemon :
         return None
 
 class DomesticPokemon(Pokemon) :
-    def __init__(self, pokedex_number:int, level:int=1, hp:int=None) :
-        super().__init__(pokedex_number, hp)
+    def __init__(self, pokedex_number:int, level:int, hp:int=None) :
+        super().__init__(pokedex_number, level=level, hp=hp)
         self.nickname = self.give_nickname()
-        self.level = level
 
     def give_nickname(self) :
         if (input("Do you want to give your pokemon a nickname? [yes, no] ").upper() == "YES") :
             return input("What is your pokemon's nickname? ")
         else :
             return self.name
+        
+    def gain_exp(self, exp:int) :
+        self.exp += exp
+        if self.exp > 100 :
+            self.level += 1
+            self.exp = self.exp - 100
+            self.compute_acting_stats()
+            print(f"{colors.GREEN}{self.nickname} leveled up to level {self.level}!{colors.RESET}")
     
     def __str__(self) :
         return f"{self.name} ({self.nickname})"
@@ -106,14 +97,19 @@ class DomesticPokemon(Pokemon) :
         return f"[{self.pokedex_number}] {self.name} ({self.nickname}) level {self.level}"
 
 class WildPokemon(Pokemon) :
-    def __init__(self, pokedex_number:int, hp:int=None) :
-        super().__init__(pokedex_number, hp)
+    def __init__(self, pokedex_number:int, location:str, hp:int=None) :
+        print(location)
+        print(locations_db[location]["level_range"])
+        level = random.randint(locations_db[location]["level_range"]["min"],
+                               locations_db[location]["level_range"]["max"])
+        super().__init__(pokedex_number, level=level, hp=hp)
 
     def __str__(self) :
         return f"wild {self.name}"
 
     def get_stats_short(self) :
         return f"[{self.pokedex_number}] Wild {self.name} level {self.level}"
+
 class Move :
     def __init__(self, move_name:str) :
         self.name = move_name
@@ -139,10 +135,53 @@ class Move :
     def __repr__(self) :
         return f"Move({self.name})"
 
-if __name__ == "__main__" :
-    pokemon_1 = Pokemon(1)
-    print(pokemon_1)
+class PokemonTrainer :
+    def __init__(self) :
+        self.inventory = {}
+        self.pokemon_party = []
+        self.name = None
+    
+    def __str__(self) :
+        return f"Trainer: {self.name}"
 
-    for move in pokemon_1.moves :
-        print(move)
-        print(move.accuracy)
+    def __repr__(self) :
+        return f"Pokemon_Trainer({self.name})"
+
+class Player(PokemonTrainer) :
+    def __init__(self, name:str=None) :
+        super().__init__()
+        if not name :
+            self.name = input("\nWelcome to a new adventure! What is your name?\n\t")
+            print(f"\nNice to meet you {self.name}, now it's time to choose your first pokemon!")
+            options = {1 : 'bulbasaur', 4 : 'charmander', 7 : 'squirtle'}
+            print("Here are your options: ")
+            for opt in options.values() :
+                print(" - ", opt.capitalize())
+            starter = input("Which Pokemon would you like to choose? [type the name] ")
+            while starter not in [value.lower() for value in options.values()] :
+                starter = input("Maybe there was a typo. Please try again. [type the name] ")
+            starter_id = [key for key, value in options.items() if value.lower() == starter][0]
+            self.pokemon_party.append(DomesticPokemon(starter_id, level=5))
+        
+        stored_pokemon = []
+        self.money = 1000
+        self.inventory = {"pokeball" : 10, "potion" : 3}
+    
+    def add_pokemon(self, pokemon:Pokemon) :
+        if (len(self.pokemon_party) < 6) :
+            self.pokemon_party.append(pokemon)
+        else:
+            self.stored_pokemon.append(pokemon)
+
+class Opponent(PokemonTrainer) :
+    def __init__(self, location:str) :
+        super().__init__()
+        names = ["Brock", "Misty", "Lt. Surge", "Erika", "Koga", "Sabrina", "Blaine", "Giovanni", "Team Rocket Grunt", "Youngster", "Bug Catcher", "Lass", "Swimmer", "Hiker", "Fisherman"]
+        self.name = random.choice(names)
+        available_pokemons = [pokedex_number for pokedex_number, stats in pokemons_db.items() if location in stats["locations"]]
+        selected_pokemons = random.sample(available_pokemons, random.randint(1, 3))
+        for pkm in selected_pokemons :
+            self.pokemon_party.append(WildPokemon(pkm, location=location))
+
+if __name__ == "__main__" :
+    print(locations_db)
