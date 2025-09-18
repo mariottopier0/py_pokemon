@@ -48,4 +48,4 @@ def load_dbs() :
 
 if __name__ == "__main__" :
     pokemons_db, moves_db, effects_db, locations_db, items_db = load_dbs()
-    print(pokemons_db)
+    print(type(locations_db["Indigo Plateau"]['gym']['trainers'][0]))

@@ -4,76 +4,322 @@
       "min": 2,
       "max": 6
     },
+    "money_range": {
+      "min": 10,
+      "max": 50
+    },
     "description": "Starting town where trainers begin their journey"
   },
+
   "Viridian City": {
     "level_range": {
       "min": 8,
       "max": 15
     },
-    "description": "First major city with access to Viridian Forest"
+    "money_range": {
+      "min": 20,
+      "max": 100
+    },
+    "description": "First major city with access to Viridian Forest",
+    "gym": {
+      "type": "Ground",
+      "name": "Viridian City Gym",
+      "trainers": [
+        {
+          "name": "Jr. Trainer",
+          "pokemon": [104, 50]
+        }
+      ],
+      "gym_leader": {
+        "name": "Giovanni",
+        "pokemon": [111, 31, 95]
+      },
+      "reward":250,
+      "badge":"Earth Badge"
+    }
   },
+
   "Pewter City": {
     "level_range": {
       "min": 10,
       "max": 20
     },
-    "description": "Rock-type Gym location with mountainous terrain"
+    "money_range": {
+      "min": 30,
+      "max": 150
+    },
+    "description": "Rock-type Gym location with mountainous terrain",
+    "gym": {
+      "type": "Rock",
+      "name": "Pewter City Gym",
+      "trainers": [
+        {
+          "name": "Jr. Trainer",
+          "pokemon": [74, 95]
+        }
+      ],
+      "gym_leader": {
+        "name": "Brock",
+        "pokemon": [74, 95]
+      },
+      "reward":400,
+      "badge":"Boulder Badge"
+    }
   },
+
   "Cerulean City": {
     "level_range": {
       "min": 15,
       "max": 25
     },
-    "description": "Water-type Gym location with diverse aquatic areas"
+    "money_range": {
+      "min": 40,
+      "max": 200
+    },
+    "description": "Water-type Gym location with diverse aquatic areas",
+    "gym": {
+      "type": "Water",
+      "name": "Cerulean City Gym",
+      "trainers": [
+        {
+          "name": "Jr. Trainer",
+          "pokemon": [118, 120]
+        }
+      ],
+      "gym_leader": {
+        "name": "Misty",
+        "pokemon": [120, 121]
+      },
+      "reward":500,
+      "badge":"Cascade Badge"
+    }
   },
+
   "Vermilion City": {
     "level_range": {
       "min": 18,
       "max": 30
     },
-    "description": "Electric-type Gym location and major port city"
+    "money_range": {
+      "min": 50,
+      "max": 250
+    },
+    "description": "Electric-type Gym location and major port city",
+    "gym": {
+      "type": "Electric",
+      "name": "Vermilion City Gym",
+      "trainers": [
+        {
+          "name": "Gentleman",
+          "pokemon": [100, 25]
+        },
+        {
+          "name": "Sailor",
+          "pokemon": [25, 25]
+        }
+      ],
+      "gym_leader": {
+        "name": "Lt. Surge",
+        "pokemon": [100, 25, 26]
+      },
+      "reward":750,
+      "badge":"Thunder Badge"
+    }
   },
+
   "Lavender Town": {
     "level_range": {
       "min": 20,
       "max": 35
     },
+    "money_range": {
+      "min": 60,
+      "max": 300
+    },
     "description": "Spooky town known for Ghost-type Pokémon"
   },
+
   "Celadon City": {
     "level_range": {
       "min": 22,
       "max": 40
     },
-    "description": "Grass-type Gym location and shopping district"
+    "money_range": {
+      "min": 70,
+      "max": 350
+    },
+    "description": "Grass-type Gym location and shopping district",
+    "gym": {
+      "type": "Grass",
+      "name": "Celadon City Gym",
+      "trainers": [
+        {
+          "name": "Lass",
+          "pokemon": [69, 114]
+        },
+        {
+          "name": "Beauty",
+          "pokemon": [43, 69, 45]
+        },
+        {
+          "name": "Cool Trainer",
+          "pokemon": [71, 114, 45]
+        }
+      ],
+      "gym_leader": {
+        "name": "Erika",
+        "pokemon": [71, 114, 45]
+      },
+      "reward":900,
+      "badge":"Rainbow Badge"
+    }
   },
+
   "Fuchsia City": {
     "level_range": {
       "min": 25,
       "max": 45
     },
-    "description": "Poison-type Gym location with Safari Zone access"
+    "money_range": {
+      "min": 100,
+      "max": 400
+    },
+    "description": "Poison-type Gym location with Safari Zone access",
+    "gym": {
+      "type": "Poison",
+      "name": "Fuchsia City Gym",
+      "trainers": [
+        {
+          "name": "Juggler",
+          "pokemon": [109, 109, 109, 109]
+        },
+        {
+          "name": "Juggler",
+          "pokemon": [96, 96, 109, 109]
+        },
+        {
+          "name": "Tamer",
+          "pokemon": [109, 88]
+        }
+      ],
+      "gym_leader": {
+        "name": "Koga",
+        "pokemon": [109, 109, 89, 169]
+      },
+      "reward":1200,
+      "badge":"Soul Badge"
+    }
   },
+
   "Saffron City": {
     "level_range": {
       "min": 30,
       "max": 50
     },
-    "description": "Psychic-type Gym location and central metropolis"
+    "money_range": {
+      "min": 150,
+      "max": 500
+    },
+    "description": "Psychic-type Gym location and central metropolis",
+    "gym": {
+      "type": "Psychic",
+      "name": "Saffron City Gym",
+      "trainers": [
+        {
+          "name": "Channeler",
+          "pokemon": [96, 96]
+        },
+        {
+          "name": "Psychic",
+          "pokemon": [63, 122, 64]
+        },
+        {
+          "name": "Channeler",
+          "pokemon": [96, 122]
+        }
+      ],
+      "gym_leader": {
+        "name": "Sabrina",
+        "pokemon": [64, 122, 97, 65]
+      },
+      "reward":1500,
+      "badge":"Marsh Badge"
+    }
   },
+
   "Cinnabar Island": {
     "level_range": {
       "min": 40,
       "max": 60
     },
-    "description": "Fire-type Gym location on volcanic island"
+    "money_range": {
+      "min": 200,
+      "max": 600
+    },
+    "description": "Fire-type Gym location on volcanic island",
+    "gym": {
+      "type": "Fire",
+      "name": "Cinnabar Island Gym",
+      "trainers": [
+        {
+          "name": "Burglar",
+          "pokemon": [58, 77]
+        },
+        {
+          "name": "Burglar",
+          "pokemon": [126, 24, 126]
+        },
+        {
+          "name": "Burglar",
+          "pokemon": [37, 38, 126, 59]
+        }
+      ],
+      "gym_leader": {
+        "name": "Blaine",
+        "pokemon": [58, 77, 78, 59]
+      },
+      "reward":2000,
+      "badge":"Volcano Badge"
+    }
   },
+
   "Indigo Plateau": {
     "level_range": {
       "min": 50,
       "max": 70
     },
-    "description": "Elite Four and Champion location for highest level trainers"
+    "money_range": {
+      "min": 300,
+      "max": 1000
+    },
+    "description": "Elite Four and Champion location for highest level trainers",
+    "gym": {
+      "type": "Mixed",
+      "name": "Elite Four & Champion",
+      "trainers": [
+        {
+          "name": "Lorelei (Elite Four)",
+          "pokemon": [87, 91, 80, 124, 131]
+        },
+        {
+          "name": "Bruno (Elite Four)", 
+          "pokemon": [95, 107, 106, 95, 68]
+        },
+        {
+          "name": "Agatha (Elite Four)",
+          "pokemon": [94, 42, 94, 97, 94]
+        },
+        {
+          "name": "Lance (Elite Four)",
+          "pokemon": [130, 130, 142, 149]
+        }
+      ],
+      "gym_leader": {
+        "name": "Champion",
+        "pokemon": [18, 130, 65, 59, 3, 6]
+      },
+      "reward":10000,
+      "badge":"Champion's Trophy"
+    }
   }
 }

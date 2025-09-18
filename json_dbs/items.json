@@ -1,8 +1,38 @@
 {
-    "potion" : 20,
-    "super_potion" : 100,
-    "hyper_potion" : 250,
-    "pokeball" : 50,
-    "great_ball" : 150,
-    "ultra_ball" : 300
+    "potion" : {
+        "cost":20,
+        "description":"Restores 20 HP to a Pokémon",
+        "effect":20,
+        "type":"healing"
+    },
+    "super_potion" : {
+        "cost":100,
+        "description":"Restores 50 HP to a Pokémon",
+        "effect":50,
+        "type":"healing"
+    },
+    "hyper_potion" : {
+        "cost":250,
+        "description":"Restores 100 HP to a Pokémon",
+        "effect":100,
+        "type":"healing"
+    },
+    "pokeball" : {
+        "cost":50,
+        "description":"A device for catching wild Pokémon",
+        "effect":1,
+        "type":"catching"
+    },
+    "great_ball" : {
+        "cost":150,
+        "description":"A device for catching wild Pokémon",
+        "effect":2,
+        "type":"catching"
+    },
+    "ultra_ball" : {
+        "cost":300,
+        "description":"A device for catching wild Pokémon",
+        "effect":3,
+        "type":"catching"
+    }
 }

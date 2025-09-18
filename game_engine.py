@@ -8,13 +8,13 @@ import networkx as nx
 from utils import COLORS, load_dbs
 from ascii_magic import AsciiArt
 
-from basics import Opponent, Player, DomesticPokemon,  WildPokemon, Move
+from basics import Opponent, Player, DomesticPokemon,  WildPokemon, Move, Gym, BattleManager
 from playability import ProfOak
 
 pokemons_db, moves_db, effects_db, locations_db, items_db = load_dbs()
 colors = COLORS()
 
-class State:
+class State :
     def __init__(self, name=None) :
         self.name = name
     
@@ -93,7 +93,8 @@ class Story(State) :
     def __init__(self, name=None) :
         super().__init__(name)
         self.actions = ["Go to another city", "Go to the pokemon store",
-                        "Go the the pokemon centre", "Exit the game"]
+                        "Go the the pokemon centre", "Go to the pokemon gym",
+                        "Exit the game"]
         self.current_location = "Pallet Town"
         self.game_map = nx.Graph()
         locations = [ "Pallet Town", "Viridian City", "Pewter City",
@@ -139,6 +140,12 @@ class Story(State) :
             self.choice = pokemon_store
         elif choice_action == 3 :
             self.choice = pokemon_centre
+        elif choice_action == 4 :
+            if "gym" in locations_db[self.current_location] :
+                self.choice = gym_battle
+            else :
+                print(f"\n{colors.RED}There is no gym in this location!{colors.RESET}")
+                self.choice = self
         else :
             self.choice = exit_game
                 
@@ -151,21 +158,41 @@ class Explore(State) :
         self.idx = 0
         self.max_battles = 5
         self.probs = [.8, .75, .65, .4, .1]
+        self.no_explore = False
 
     def run(self, *args, **kargs) :
         print(f"\nExploring the area...")
         time.sleep(1.2)
 
     def update(self, *args, **kargs) :
-        #TODO add a keep exploring option to allow to do more battles in the same location
-        prob = random.random()
-        if self.idx < self.max_battles and prob < self.probs[self.idx] :
+        # Let the user choose to continue exploring or go back to the story
+        if self.idx > 0 :
+            if self.no_explore == False :
+                choice = super().user_input("str", "Do you want to keep exploring? [y/n] ", ["y", "n"])
+                if choice == "n" :
+                    self.no_explore = True
+                    prob = random.random()
+                    if self.idx < self.max_battles and prob < self.probs[self.idx] :
+                        self.idx += 1
+                        return battle
+                    else :
+                        print(f"\nYou arrived in {story.current_location}")
+                        self.idx = 0
+                        return story
+                elif choice == "y" :
+                    return battle
+            else :
+                prob = random.random()
+                if self.idx < self.max_battles and prob < self.probs[self.idx] :
+                    self.idx += 1
+                    return battle
+                else :
+                    print(f"\tYou arrived in {story.current_location}")
+                    self.idx = 0
+                    return story
+        else :
             self.idx += 1
             return battle
-        else :
-            print(f"\tYou arrived in {story.current_location}")
-            self.idx = 0
-            return story
         
 class Battle(State) :
     def __init__(self, name=None) :
@@ -184,161 +211,28 @@ class Battle(State) :
             opponent_trainer = Opponent(location=story.passed_location)   # create a trainer with pokemons
             print(f"\n{colors.YELLOW}A Trainer Challenged You!{colors.RESET}", opponent_trainer.name)
             opponent_pokemon = random.choice(opponent_trainer.pokemon_party)
+            print(f"{opponent_trainer.name} sent out {opponent_pokemon}!", opponent_pokemon.get_stats_short())
 
-        # Choose the pokemon
-        if len(GameEngine.trainer.pokemon_party) == 1:
-            pokemon_battle = GameEngine.trainer.pokemon_party[0]
-        else :
-            available_pokemons = [pokemon for pokemon in GameEngine.trainer.pokemon_party if pokemon.hp > 0]
-            print("\nAvailable Pokemons: ")
-            for i, pokemon in enumerate(available_pokemons) :
-                print(i+1, ":", pokemon)
-            choice_pokemon = super().user_input("int", "Which Pokemon would you like to use? [type the number] ", range(1, len(GameEngine.trainer.pokemon_party)+1))
-            pokemon_battle = GameEngine.trainer.pokemon_party[choice_pokemon-1]
-        print("\n====== BATTLE STARTS ====== ")
-
-        battle = True
-        while battle :
-            print(f"{pokemon_battle.get_name_battle()} HPs: {colors.YELLOW}{pokemon_battle.hp}{colors.RESET}")
-            print(f"{opponent_pokemon.get_name_battle()} HP: {colors.YELLOW}{opponent_pokemon.hp}{colors.RESET}")
-            outcome = prof_oak.suggestion(pokemon_battle, opponent_pokemon)
+        # Prof Oak suggestions
+        run = True
+        for pkm in GameEngine.trainer.pokemon_party :
+            outcome = prof_oak.suggestion(pkm, opponent_pokemon)
             if outcome == 1 :
-                print(f"{colors.GRAY}[Prof. Oak] Try to use a move!{colors.RESET}")
-            elif outcome == 0 :
-                print(f"{colors.GRAY}[Prof. Oak] You should try to run!{colors.RESET}")
-            
-            # Choose what to do
-            options = ["Use a move", "Use an item", "Change pokemon", "Run"]
-            print("\nWhat would you like to do?")
-            for i, option in enumerate(options) :
-                print(i+1, ":", option)
-            choice_option =  super().user_input("int", "Choose an option [type the number] ", range(1, len(options)+1))
+                print(f"{colors.GRAY}[Prof. Oak] You should use {pkm.name}!{colors.RESET}")
+                run = False
+                break
+        if run :
+            print(f"{colors.GRAY}[Prof. Oak] You should try to run!{colors.RESET}")
 
-            # Use move
-            if choice_option == 1 : 
-                print("\nWhich move would you like to use? [type the number]")
-                for i, move in enumerate(pokemon_battle.moves) :
-                    print(i+1, ":", move)
-                selected_move = super().user_input("int", "", range(1, len(pokemon_battle.moves)+1))
-                selected_move = [move for i, move in enumerate(pokemon_battle.moves) if i+1 == int(selected_move)][0]
-                damage = pokemon_battle.use_move(selected_move, opponent_pokemon)
-            
-            # Use item
-            elif choice_option == 2 :
-                print("\nAvailable items: ")
-                for i, (item, quantity) in enumerate(GameEngine.trainer.inventory.items()) :
-                    print(i+1, ":", item, "x", quantity)
-                choice_item = super().user_input("int", "Which item would you like to use? [type the number] ", range(1, len(GameEngine.trainer.inventory)+1))
-                for i, item in enumerate(GameEngine.trainer.inventory) :
-                    if i+1 == choice_item :
-                        choice_item = item
-                        GameEngine.trainer.inventory[item] -= 1
-                        if GameEngine.trainer.inventory[item] == 0 :
-                            del GameEngine.trainer.inventory[item]
-                        break
-                if choice_item == "pokeball" :
-                    if isinstance(opponent_trainer, Opponent) :
-                        print(f"\t{colors.RED}You can't catch a trainer's Pokemon!{colors.RESET}")
-                        continue
-
-                    catch_threshold = 1 - opponent_pokemon.hp / opponent_pokemon.acting_stats['hp']
-                    catch_prob = random.random()
-                    if catch_prob < catch_threshold :
-                        time.sleep(0.4)
-                        print("\t...")
-                        time.sleep(0.4)
-                        print("\t...")
-                        time.sleep(0.4)
-                        print("\t...")
-                        print(f"\t{colors.GREEN}You caught the wild Pokemon!{colors.RESET}")
-                        new_pokemon = DomesticPokemon(pkm=opponent_pokemon)
-                        GameEngine.trainer.add_pokemon(new_pokemon)
-                        self.outcome = explore
-                        battle = False
-                    else :
-                        time.sleep(0.4)
-                        print("\t...")
-                        time.sleep(0.4)
-                        print(f"\t{colors.RED}The {opponent_pokemon} escaped!{colors.RESET}")
-                        GameEngine.trainer.inventory["pokeball"] -= 1
-
-                elif choice_item == "potion" :
-                    print("\nWhich pokemon would you like to heal? [type the number]: ")
-                    for i, pokemon in enumerate(GameEngine.trainer.pokemon_party) :
-                        print(i+1, ":", pokemon)
-                    choice_pokemon = super().user_input("int", "", range(1, len(GameEngine.trainer.pokemon_party)+1))
-                    GameEngine.trainer.pokemon_party[choice_pokemon-1].hp = min(GameEngine.trainer.pokemon_party[choice_pokemon-1].hp + 20, GameEngine.trainer.pokemon_party[choice_pokemon-1].acting_stats['hp'])
-                    print(f"\t{colors.GREEN}{GameEngine.trainer.pokemon_party[choice_pokemon-1]} has been healed!{colors.RESET}")
-            
-            # Change pokemon
-            elif choice_option == 3 :
-                available_pokemons = [pokemon for pokemon in GameEngine.trainer.pokemon_party if pokemon.hp > 0 and pokemon != pokemon_battle]
-                if len(available_pokemons) == 0 :
-                    print(f"\t{colors.RED}You don't have any available Pokemon!{colors.RESET}")
-                    continue
-                else :
-                    print("\nChoose a new Pokemon to battle.")
-                    for i, pokemon in enumerate(available_pokemons) :
-                        print(i+1, ":", pokemon)
-                    choice_pokemon = super().user_input("int", "Which Pokemon would you like to use? [type the number] ", range(1, len(GameEngine.trainer.pokemon_party)+1))
-                    pokemon_battle = available_pokemons[choice_pokemon-1]
-                    print(f"\t{pokemon_battle} has been selected!")
-                    
-            # Try to run
-            else :
-                prob_run_away = random.random()
-                if prob_run_away < 0.6 :
-                    print(f"\t{colors.GREEN}You ran away!{colors.RESET}")
-                    self.outcome = explore
-                    battle = False
-                else :
-                    print(f"\t{colors.YELLOW}Your escape failed!{colors.RESET}")
-            
-            # Opponent turn
-            if battle :
-                random_move = random.choice(list(opponent_pokemon.moves))
-                damage = opponent_pokemon.use_move(random_move, pokemon_battle)
-            
-            # Your pokemon exhausted
-            if pokemon_battle.hp <= 0 :
-                print(f"\n{colors.YELLOW}Your Pokemon fainted!{colors.RESET} ")
-                healthy_pokemons = [pokemon for pokemon in GameEngine.trainer.pokemon_party if pokemon.hp > 0]
-                if len(healthy_pokemons) == 0 :
-                    print("All your Pokemons are exausted! Returning to the Pokemon Center.")
-                    battle = False
-                    print(f"\t{colors.RED}You lost the battle!{colors.RESET}")
-                    print(f"\t{colors.YELLOW}You have been returned to the Pokemon Center!{colors.RESET}")
-                    self.outcome = pokemon_centre
-                else :
-                    print("\nChoose a new Pokemon to battle.")
-                    for i, pokemon in enumerate(healthy_pokemons) :
-                        print(i+1, ":", pokemon)
-                    choice_pokemon = super().user_input("int", "Which Pokemon would you like to use? [type the number] ", range(1, len(healthy_pokemons)+1))
-                    print(f"\t{colors.GREEN}{healthy_pokemons[choice_pokemon-1]} has been selected!{colors.RESET}")
-                    pokemon_battle = healthy_pokemons[choice_pokemon-1]
-            
-            # Opponent pokemon exhausted
-            elif opponent_pokemon.hp <= 0 :
-                # Get experience
-                bonus = 1.5 if isinstance(opponent_trainer, Opponent) else 1
-                exp_gain = bonus * 5 * abs(pokemon_battle.level - opponent_pokemon.level + 1) * (1 - pokemon_battle.level / 100) ** 2
-                pokemon_battle.gain_exp(exp_gain)
-                print(f"\nYou defeated {opponent_pokemon}! {colors.GREEN}{pokemon_battle.nickname} gained {exp_gain:.2f} exp!{colors.RESET}")
-                if isinstance(opponent_trainer, Opponent) :
-                    available_pokemons = [pkmn for pkmn in opponent_trainer.pokemon_party if pkmn.hp > 0]
-                    if len(available_pokemons) == 0 :
-                        print(f"\n{colors.GREEN}You defeated the trainer {opponent_trainer.name}!{colors.RESET}")
-                        self.outcome = explore
-                        battle = False
-                    else :
-                        opponent_pokemon = random.choice(available_pokemons)
-                        print(f"\n{colors.YELLOW}The trainer {opponent_trainer.name} sent out {opponent_pokemon}!{colors.RESET}", opponent_pokemon.get_stats_short())
-                else :
-                    print(f"\n{colors.GREEN}You defeated the wild Pokemon!{colors.RESET}")
-                    self.outcome = explore
-                    battle = False
-            print("")
-        print("====== BATTLE ENDS ======== ")
+        battle_manager = BattleManager()
+        outcome = battle_manager.run(GameEngine.trainer, opponent_pokemon, opponent_trainer)
+        if outcome == "explore" :
+            self.outcome = explore
+        elif outcome == "pokemon_centre" :
+            self.outcome = pokemon_centre
+            explore.idx = 0
+        else :
+            self.outcome = story
 
     def update(self, *args, **kargs) :
         return self.outcome
@@ -353,15 +247,15 @@ class PokemonStore(State) :
         choice_option = super().user_input("int", "What would you like to do? [type the number] ", range(1, len(options)+1))
         if choice_option == 1 :
             print(f"Available items: [you have {GameEngine.trainer.money}$]")
-            for i, (item, price) in enumerate(items_db.items()) :
-                print(i+1, ":", item, "[cost", price, "$]")
+            for i, (item, stats) in enumerate(items_db.items()) :
+                print(f"{i+1} : {item} - {stats['description']} - [cost {stats['cost']}$]")
             choice_item = super().user_input("int", "Which item would you like to buy? [type the number] ", range(1, len(items_db)+1))
             for i, item in enumerate(items_db) :
                 if i+1 == choice_item :
                     choice_item = item
                     break
             quantity = super().user_input("int", "How many would you like to buy? ")
-            cost = items_db[choice_item] * quantity
+            cost = items_db[choice_item]["cost"] * quantity
             if GameEngine.trainer.money < cost :
                 print(f"\t{colors.RED}You don't have enough money!{colors.RESET}")
             else :
@@ -384,10 +278,14 @@ class PokemonCentre(State) :
         for i, option in enumerate(options) :
             print(i+1, ":", option)
         choice_option = super().user_input("int", "What would you like to do? [type the number] ", range(1, len(options)+1))
+
         if choice_option == 1 :
             for pokemon in GameEngine.trainer.pokemon_party :
                 pokemon.hp = pokemon.acting_stats['hp']
+                for move in pokemon.moves :
+                    move.pp = moves_db[move.name]["pp"]
             print(f"\t{colors.GREEN}All your Pokemons have been healed!{colors.RESET}")
+        
         elif choice_option == 2 :
             print("\nHere are your pokemons: ")
             print("Pokemon in your party: ")
@@ -401,7 +299,7 @@ class PokemonCentre(State) :
             print("\nWhat would you like to do?")
             for i, option in enumerate(options) :
                 print(i+1, ":", option)
-            choice_option = super().user_input("int", "", range(1, len(options)+1))
+            choice_option = super().user_input("int", "Choose an option [type the number]", range(1, len(options)+1))
             if choice_option == 1 :
                 print("\nHere are your Pokemons: ")
                 for i, pokemon in enumerate(GameEngine.trainer.pokemon_party) :
@@ -447,24 +345,64 @@ class PokemonCentre(State) :
     def update(self, *args, **kargs) :
         return story
 
+class GymBattle(State) :
+    def __init__(self, name=None) :
+        super().__init__(name)
+        self.gym = None
+        self.outcome = None
+
+    def run(self, *args, **kargs) :
+        # Create the gym
+        self.gym = Gym(location=story.current_location)
+
+        print(f"\n === Welcome to the {self.gym.name}! ===")
+
+        # first challenge the trainers
+        for trainer in self.gym.trainers :
+            print(f"\n{colors.YELLOW}{trainer.name} challenged you!{colors.RESET}", trainer.name)
+            opponent_pokemon = random.choice(trainer.pokemon_party)
+            print(f"{trainer.name} sent out {opponent_pokemon}!", opponent_pokemon.get_stats_short())
+            battle_manager = BattleManager()
+            outcome = battle_manager.run(GameEngine.trainer, opponent_pokemon, trainer)
+            if outcome == "pokemon_centre" :
+                self.outcome = pokemon_centre
+                break
+
+        # TODO ther ewas a bug were I had only one alive pokemon (and it shoed correclty only one possible choice) but when I tyoed 1 it used another pokemon that had 0 hps
+        # If all trainers are defeated, challenge the gym leader
+        print(f"\n{colors.YELLOW}You are now challenging the Gym Leader {self.gym.leader.name}!{colors.RESET}", self.gym.leader.name)
+        print(f"{self.gym.leader.name} sent out {self.gym.leader.pokemon_party[0]}!", self.gym.leader.pokemon_party[0].get_stats_short())
+        battle_manager = BattleManager()
+        battle_manager.run(GameEngine.trainer, self.gym.leader.pokemon_party[0], self.gym.leader)
+        if outcome == "pokemon_centre" :
+            self.outcome = pokemon_centre
+        else :
+            print(f"\n{colors.GREEN}You defeated the Gym Leader {self.gym.leader.name}! You won the badge {self.gym.badge}!{colors.RESET}")
+            if self.gym.badge not in GameEngine.trainer.badges :
+                GameEngine.trainer.badges.append(self.gym.badge)
+            GameEngine.trainer.money += self.gym.reward
+            self.outcome = story
+
+    def update(self, *args, **kargs) :
+        return self.outcome
+
 class Exit(State) :
     def run(self, *args, **kargs) :
-        print("\nWould you like to save your game? [y/n]")
-        choice = super().user_input("str", "", ["y", "n"])
+        choice = super().user_input("str", "\nWould you like to save your game? [y/n] ", ["y", "n"])
         if choice == "y" :
             filename = super().user_input("str", "Please enter the name of the file: ")
-            print("Saving the game...")
+            print("\n\tSaving the game...")
             filename = filename + ".pkl"
             if not os.path.exists("saves") :
                 os.makedirs("saves")
             with open(os.path.join("saves", filename), "wb") as f:
                 pickle.dump({
                     "trainer": GameEngine.trainer,
-                    "story_location": getattr(story, "location", None)
+                    "location": story.current_location
                 }, f)
-            print(f"{colors.GREEN}Game saved!{colors.RESET}")
+            print(f"\t{colors.GREEN}Game saved!{colors.RESET}")
             
-        print("Exiting the game...")
+        print("\tExiting the game...")
         time.sleep(2)
     
     def update(self, *args, **kargs) :
@@ -476,6 +414,7 @@ explore = Explore("explore")
 battle = Battle("battle")
 pokemon_store = PokemonStore("pokemon_store")
 pokemon_centre = PokemonCentre("pokemon_centre")
+gym_battle = GymBattle("gym_battle")
 exit_game = Exit("exit")
 prof_oak = ProfOak()
 class GameEngine :
@@ -483,7 +422,7 @@ class GameEngine :
 
     def __init__(self, from_file:bool=False, *args, **kargs) :
         self.G = nx.MultiDiGraph()
-        self.G.add_nodes_from([start, story, explore, battle, pokemon_store, pokemon_centre, exit_game])
+        self.G.add_nodes_from([start, story, explore, battle, pokemon_store, pokemon_centre, gym_battle, exit_game])
         self.G.add_edge(start, story, fun=lambda t: time.sleep(t), dur=2)
         self.G.add_edge(story, explore, fun=lambda t: time.sleep(t), dur=2)
         self.G.add_edge(explore, story, fun=lambda t: time.sleep(t), dur=2)
@@ -494,16 +433,19 @@ class GameEngine :
         self.G.add_edge(pokemon_centre, story, fun=lambda t: time.sleep(t), dur=2)
         self.G.add_edge(story, pokemon_store, fun=lambda t: time.sleep(t), dur=2)
         self.G.add_edge(pokemon_store, story, fun=lambda t: time.sleep(t), dur=2)
+        self.G.add_edge(story, gym_battle, fun=lambda t: time.sleep(t), dur=2)
+        self.G.add_edge(gym_battle, story, fun=lambda t: time.sleep(t), dur=2)
+        self.G.add_edge(gym_battle, pokemon_centre, fun=lambda t: time.sleep(t), dur=2)
         self.G.add_edge(story, exit_game, fun=lambda t: time.sleep(t), dur=2)
         self.final_states = {exit_game}
 
         if from_file :
-            print("\tLoading saved game...")
+            print("\n\tLoading saved game...")
             assert kargs.get("filename") is not None, "Please provide a filename to load the game from."
             with open(os.path.join("saves", kargs["filename"]), "rb") as f:
                 data = pickle.load(f)
             GameEngine.trainer = data["trainer"]
-            story.location = data["story_location"]
+            story.current_location = data["location"]
             self.start_state = self.set_start_state(story)
             self.state = self.start_state
             print(f"\t{colors.GREEN}Game loaded!{colors.RESET}")
@@ -551,3 +493,159 @@ if __name__ == "__main__" :
     print(game.G.nodes)
     game.G.add_edge("story", "explore")
     print(game.G)
+
+
+"""
+# Choose the pokemon
+        if len(GameEngine.trainer.pokemon_party) == 1 :
+            pokemon_battle = GameEngine.trainer.pokemon_party[0]
+        else :
+            available_pokemons = [pokemon for pokemon in GameEngine.trainer.pokemon_party if pokemon.hp > 0]
+            print("\nAvailable Pokemons: ")
+            for i, pokemon in enumerate(available_pokemons) :
+                print(i+1, ":", pokemon)
+            choice_pokemon = super().user_input("int", "Which Pokemon would you like to use? [type the number] ", range(1, len(GameEngine.trainer.pokemon_party)+1))
+            pokemon_battle = GameEngine.trainer.pokemon_party[choice_pokemon-1]
+        print("\n====== BATTLE STARTS ====== ")
+
+        battle = True
+        while battle :
+            print(f"{pokemon_battle.get_name_battle()} HPs: {colors.YELLOW}{pokemon_battle.hp}{colors.RESET}")
+            print(f"{opponent_pokemon.get_name_battle()} HP: {colors.YELLOW}{opponent_pokemon.hp}{colors.RESET}")
+            
+            # Choose what to do
+            options = ["Use a move", "Use an item", "Change pokemon", "Run"]
+            print("\nWhat would you like to do?")
+            for i, option in enumerate(options) :
+                print(i+1, ":", option)
+            choice_option =  super().user_input("int", "Choose an option [type the number] ", range(1, len(options)+1))
+
+            # Use move
+            if choice_option == 1 : 
+                print("\nWhich move would you like to use? [type the number]")
+                for i, move in enumerate(pokemon_battle.moves) :
+                    print(f"{i+1} : {move} [{move.pp} PP]")
+                selected_move = super().user_input("int", "", range(1, len(pokemon_battle.moves)+1))
+                selected_move = [move for i, move in enumerate(pokemon_battle.moves) if i+1 == int(selected_move)][0]
+                damage = pokemon_battle.use_move(selected_move, opponent_pokemon)
+            
+            # Use item
+            elif choice_option == 2 :
+                print("\nAvailable items: ")
+                for i, (item, quantity) in enumerate(GameEngine.trainer.inventory.items()) :
+                    print(i+1, ":", item, "x", quantity)
+                choice_item = super().user_input("int", "Which item would you like to use? [type the number] ", range(1, len(GameEngine.trainer.inventory)+1))
+                for i, item in enumerate(GameEngine.trainer.inventory) :
+                    if i+1 == choice_item :
+                        choice_item = item
+                        GameEngine.trainer.inventory[item] -= 1
+                        if GameEngine.trainer.inventory[item] == 0 :
+                            del GameEngine.trainer.inventory[item]
+                        break
+                if items_db[choice_item]["type"] == "catching" :
+                    if isinstance(opponent_trainer, Opponent) :
+                        print(f"\t{colors.RED}You can't catch a trainer's Pokemon!{colors.RESET}")
+                        continue
+
+                    catch_threshold = (1 - opponent_pokemon.hp / opponent_pokemon.acting_stats['hp']) / items_db[choice_item]["effect"]
+                    catch_prob = random.random()
+                    if catch_prob < catch_threshold :
+                        time.sleep(0.4)
+                        print("\t...")
+                        time.sleep(0.4)
+                        print("\t...")
+                        time.sleep(0.4)
+                        print("\t...")
+                        print(f"\t{colors.GREEN}You caught the wild Pokemon!{colors.RESET}")
+                        new_pokemon = DomesticPokemon(pkm=opponent_pokemon)
+                        GameEngine.trainer.add_pokemon(new_pokemon)
+                        self.outcome = explore
+                        battle = False
+                    else :
+                        time.sleep(0.4)
+                        print("\t...")
+                        time.sleep(0.4)
+                        print(f"\t{colors.RED}The {opponent_pokemon} escaped!{colors.RESET}")
+                        GameEngine.trainer.inventory["pokeball"] -= 1
+
+                elif items_db[choice_item]["type"] == "healing" :
+                    print("\nWhich pokemon would you like to heal? [type the number]: ")
+                    for i, pokemon in enumerate(GameEngine.trainer.pokemon_party) :
+                        print(i+1, ":", pokemon)
+                    choice_pokemon = super().user_input("int", "", range(1, len(GameEngine.trainer.pokemon_party)+1))
+                    GameEngine.trainer.pokemon_party[choice_pokemon-1].hp = min(GameEngine.trainer.pokemon_party[choice_pokemon-1].hp + items_db[choice_item]["effect"],
+                                                                                GameEngine.trainer.pokemon_party[choice_pokemon-1].acting_stats['hp'])
+                    print(f"\t{colors.GREEN}{GameEngine.trainer.pokemon_party[choice_pokemon-1]} has been healed!{colors.RESET}")
+            
+            # Change pokemon
+            elif choice_option == 3 :
+                available_pokemons = [pokemon for pokemon in GameEngine.trainer.pokemon_party if pokemon.hp > 0 and pokemon != pokemon_battle]
+                if len(available_pokemons) == 0 :
+                    print(f"\t{colors.RED}You don't have any available Pokemon!{colors.RESET}")
+                    continue
+                else :
+                    print("\nChoose a new Pokemon to battle.")
+                    for i, pokemon in enumerate(available_pokemons) :
+                        print(i+1, ":", pokemon)
+                    choice_pokemon = super().user_input("int", "Which Pokemon would you like to use? [type the number] ", range(1, len(GameEngine.trainer.pokemon_party)+1))
+                    pokemon_battle = available_pokemons[choice_pokemon-1]
+                    print(f"\t{pokemon_battle} has been selected!")
+                    
+            # Try to run
+            else :
+                prob_run_away = random.random()
+                if prob_run_away < 0.6 :
+                    print(f"\t{colors.GREEN}You ran away!{colors.RESET}")
+                    self.outcome = explore
+                    battle = False
+                else :
+                    print(f"\t{colors.YELLOW}Your escape failed!{colors.RESET}")
+            
+            # Opponent turn
+            if battle and opponent_pokemon.hp > 0 :
+                random_move = random.choice(list(opponent_pokemon.moves))
+                damage = opponent_pokemon.use_move(random_move, pokemon_battle)
+            
+            # Your pokemon exhausted
+            if pokemon_battle.hp <= 0 :
+                print(f"\n{colors.YELLOW}Your Pokemon fainted!{colors.RESET} ")
+                healthy_pokemons = [pokemon for pokemon in GameEngine.trainer.pokemon_party if pokemon.hp > 0]
+                if len(healthy_pokemons) == 0 :
+                    print("All your Pokemons are exausted! Returning to the Pokemon Center.")
+                    battle = False
+                    print(f"\t{colors.RED}You lost the battle!{colors.RESET}")
+                    print(f"\t{colors.YELLOW}You have been returned to the Pokemon Center!{colors.RESET}")
+                    self.outcome = pokemon_centre
+                else :
+                    print("\nChoose a new Pokemon to battle.")
+                    for i, pokemon in enumerate(healthy_pokemons) :
+                        print(i+1, ":", pokemon)
+                    choice_pokemon = super().user_input("int", "Which Pokemon would you like to use? [type the number] ", range(1, len(healthy_pokemons)+1))
+                    print(f"\t{colors.GREEN}{healthy_pokemons[choice_pokemon-1]} has been selected!{colors.RESET}")
+                    pokemon_battle = healthy_pokemons[choice_pokemon-1]
+            
+            # Opponent pokemon exhausted
+            elif opponent_pokemon.hp <= 0 :
+                # Get experience
+                bonus = 1.5 if isinstance(opponent_trainer, Opponent) else 1
+                exp_gain = bonus * 5 * abs(pokemon_battle.level - opponent_pokemon.level + 1) * (1 - pokemon_battle.level / 100) ** 2
+                pokemon_battle.gain_exp(exp_gain)
+                print(f"\nYou defeated {opponent_pokemon}! {pokemon_battle.nickname} gained {exp_gain:.2f} exp!")
+                if isinstance(opponent_trainer, Opponent) :
+                    available_pokemons = [pkmn for pkmn in opponent_trainer.pokemon_party if pkmn.hp > 0]
+                    if len(available_pokemons) == 0 :
+                        print(f"\n{colors.GREEN}You defeated the trainer {opponent_trainer.name}! You won {opponent_trainer.money}$!{colors.RESET}")
+                        GameEngine.trainer.money += opponent_trainer.money
+                        self.outcome = explore
+                        story.idx = 0
+                        battle = False
+                    else :
+                        opponent_pokemon = random.choice(available_pokemons)
+                        print(f"\n{colors.YELLOW}The trainer {opponent_trainer.name} sent out {opponent_pokemon}!{colors.RESET}", opponent_pokemon.get_stats_short())
+                else :
+                    print(f"\n{colors.GREEN}You defeated the wild Pokemon!{colors.RESET}")
+                    self.outcome = explore
+                    battle = False
+            print("")
+        print("====== BATTLE ENDS ======== ")
+"""
