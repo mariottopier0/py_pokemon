@@ -178,6 +178,7 @@ class Explore(State) :
                     else :
                         print(f"\nYou arrived in {story.current_location}")
                         self.idx = 0
+                        self.no_explore = False
                         return story
                 elif choice == "y" :
                     return battle
@@ -225,10 +226,10 @@ class Battle(State) :
             print(f"{colors.GRAY}[Prof. Oak] You should try to run!{colors.RESET}")
 
         battle_manager = BattleManager()
-        outcome = battle_manager.run(GameEngine.trainer, opponent_pokemon, opponent_trainer)
-        if outcome == "explore" :
+        self.outcome = battle_manager.run(GameEngine.trainer, opponent_pokemon, opponent_trainer)
+        if self.outcome == "explore" :
             self.outcome = explore
-        elif outcome == "pokemon_centre" :
+        elif self.outcome == "pokemon_centre" :
             self.outcome = pokemon_centre
             explore.idx = 0
         else :
@@ -299,7 +300,7 @@ class PokemonCentre(State) :
             print("\nWhat would you like to do?")
             for i, option in enumerate(options) :
                 print(i+1, ":", option)
-            choice_option = super().user_input("int", "Choose an option [type the number]", range(1, len(options)+1))
+            choice_option = super().user_input("int", "Choose an option [type the number] ", range(1, len(options)+1))
             if choice_option == 1 :
                 print("\nHere are your Pokemons: ")
                 for i, pokemon in enumerate(GameEngine.trainer.pokemon_party) :
@@ -360,21 +361,19 @@ class GymBattle(State) :
         # first challenge the trainers
         for trainer in self.gym.trainers :
             print(f"\n{colors.YELLOW}{trainer.name} challenged you!{colors.RESET}", trainer.name)
-            opponent_pokemon = random.choice(trainer.pokemon_party)
-            print(f"{trainer.name} sent out {opponent_pokemon}!", opponent_pokemon.get_stats_short())
+            print(f"{trainer.name} sent out {trainer.pokemon_party[0]}!", trainer.pokemon_party[0].get_stats_short())
             battle_manager = BattleManager()
-            outcome = battle_manager.run(GameEngine.trainer, opponent_pokemon, trainer)
-            if outcome == "pokemon_centre" :
+            self.outcome = battle_manager.run(GameEngine.trainer, trainer.pokemon_party[0], trainer)
+            if self.outcome == "pokemon_centre" :
                 self.outcome = pokemon_centre
                 break
 
-        # TODO ther ewas a bug were I had only one alive pokemon (and it shoed correclty only one possible choice) but when I tyoed 1 it used another pokemon that had 0 hps
         # If all trainers are defeated, challenge the gym leader
         print(f"\n{colors.YELLOW}You are now challenging the Gym Leader {self.gym.leader.name}!{colors.RESET}", self.gym.leader.name)
         print(f"{self.gym.leader.name} sent out {self.gym.leader.pokemon_party[0]}!", self.gym.leader.pokemon_party[0].get_stats_short())
         battle_manager = BattleManager()
-        battle_manager.run(GameEngine.trainer, self.gym.leader.pokemon_party[0], self.gym.leader)
-        if outcome == "pokemon_centre" :
+        self.outcome = battle_manager.run(GameEngine.trainer, self.gym.leader.pokemon_party[0], self.gym.leader)
+        if self.outcome == "pokemon_centre" :
             self.outcome = pokemon_centre
         else :
             print(f"\n{colors.GREEN}You defeated the Gym Leader {self.gym.leader.name}! You won the badge {self.gym.badge}!{colors.RESET}")
@@ -402,8 +401,8 @@ class Exit(State) :
                 }, f)
             print(f"\t{colors.GREEN}Game saved!{colors.RESET}")
             
-        print("\tExiting the game...")
-        time.sleep(2)
+        print("\tExiting the game...\n")
+        time.sleep(1.2)
     
     def update(self, *args, **kargs) :
         sys.exit(0)

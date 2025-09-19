@@ -67,7 +67,12 @@ class Pokemon :
             mod = stability * eff * critical * random.uniform(0.85, 1)
             damage = math.floor((((2 * self.level + 10) / 250) * (self.acting_stats["attack"] / other.acting_stats["defense"]) * move.power + 2) * mod)
             other.hp -= min(damage, other.hp)
-            print(f"\t{self.name} used {move.name}! It dealt {colors.RED}{damage}{colors.RESET} damage!")
+            if eff > 1 :
+                print(f"\t{self.name} used {move.name}, it was {colors.GREEN}supereffective{colors.RESET}! It dealt {colors.YELLOW}{damage}{colors.RESET} damage!")
+            elif eff == 1 :
+                print(f"\t{self.name} used {move.name}. It dealt {colors.YELLOW}{damage}{colors.RESET} damage!")
+            elif eff < 1 :
+                print(f"\t{self.name} used {move.name}, it was {colors.YELLOW}not very effective{colors.RESET}. It dealt {colors.YELLOW}{damage}{colors.RESET} damage!")
         else :
             print(f"\t{self.name} missed!")
             damage = 0
@@ -116,13 +121,27 @@ class DomesticPokemon(Pokemon) :
         else :
             return self.name
         
-    def gain_exp(self, exp:int) :
+    def gain_exp(self, opponent_pokemon:Pokemon, opponent_trainer=None) :
+        bonus = 1.5 if isinstance(opponent_trainer, Opponent) else 1
+        base = 5
+        lev_diff = opponent_pokemon.level - self.level
+        if lev_diff < 0 :
+            coeff = 1 + (abs(lev_diff) / 2.5)
+            exp = bonus * base / coeff * (1 - self.level / 100) ** 2
+        if lev_diff == 0 :
+            exp = bonus * base * (1 - self.level / 100) ** 2
+        if lev_diff > 0 :
+            coef = 1 + (lev_diff / 5)
+            exp = bonus * base * coef * (1 - self.level / 100) ** 2
+        
         self.exp += exp
         if self.exp > 100 :
             self.level += 1
             self.exp = self.exp - 100
             self.compute_acting_stats()
             print(f"\n{colors.GREEN}{self.nickname} leveled up to level {self.level}!{colors.RESET}")
+
+        return exp
     
     def get_name_battle(self) :
         return f"{self.name} ({self.nickname}) L.{self.level}"
@@ -234,6 +253,7 @@ class Gym() :
 class BattleManager() :
     def __init__(self) :
         self.battle = True
+        self.outcome = None
 
     def check_input_type(self, type:str, prompt:str) :
         response = None
@@ -287,9 +307,9 @@ class BattleManager() :
             for i, pokemon in enumerate(available_pokemons) :
                 print(i+1, ":", pokemon)
             choice_pokemon = self.user_input("int", "Which Pokemon would you like to use? [type the number] ", range(1, len(player.pokemon_party)+1))
-            pokemon_battle = player.pokemon_party[choice_pokemon-1]
+            pokemon_battle = available_pokemons[choice_pokemon-1]
+
         print("\n====== BATTLE STARTS ====== ")
-        
         while self.battle :
             print(f"{pokemon_battle.get_name_battle()} HPs: {colors.YELLOW}{pokemon_battle.hp}{colors.RESET}")
             print(f"{opponent_pokemon.get_name_battle()} HP: {colors.YELLOW}{opponent_pokemon.hp}{colors.RESET}")
@@ -340,7 +360,7 @@ class BattleManager() :
                         print(f"\t{colors.GREEN}You caught the wild Pokemon!{colors.RESET}")
                         new_pokemon = DomesticPokemon(pkm=opponent_pokemon)
                         player.add_pokemon(new_pokemon)
-                        outcome = "explore"
+                        self.outcome = "explore"
                         self.battle = False
                     else :
                         time.sleep(0.4)
@@ -370,17 +390,17 @@ class BattleManager() :
                         print(i+1, ":", pokemon)
                     choice_pokemon = self.user_input("int", "Which Pokemon would you like to use? [type the number] ", range(1, len(player.pokemon_party)+1))
                     pokemon_battle = available_pokemons[choice_pokemon-1]
-                    print(f"\t{pokemon_battle} has been selected!")
+                    print(f"\n{colors.GREEN}{pokemon_battle} has been selected!{colors.RESET}")
                     
             # Try to run
             else :
                 prob_run_away = random.random()
                 if prob_run_away < 0.6 :
                     print(f"\t{colors.GREEN}You ran away!{colors.RESET}")
-                    outcome = "explore"
+                    self.outcome = "explore"
                     self.battle = False
                 else :
-                    print(f"\t{colors.YELLOW}Your escape failed!{colors.RESET}")
+                    print(f"\n\t{colors.YELLOW}Your escape failed!{colors.RESET}")
             
             # Opponent turn
             if self.battle and opponent_pokemon.hp > 0 :
@@ -392,44 +412,41 @@ class BattleManager() :
                 print(f"\n{colors.YELLOW}Your Pokemon fainted!{colors.RESET} ")
                 healthy_pokemons = [pokemon for pokemon in player.pokemon_party if pokemon.hp > 0]
                 if len(healthy_pokemons) == 0 :
+                    print(f"\n\t{colors.RED}You lost the battle!{colors.RESET}")
                     print("All your Pokemons are exausted! Returning to the Pokemon Center.")
                     self.battle = False
-                    print(f"\t{colors.RED}You lost the battle!{colors.RESET}")
-                    print(f"\t{colors.YELLOW}You have been returned to the Pokemon Center!{colors.RESET}")
-                    outcome = "pokemon_centre"
+                    self.outcome = "pokemon_centre"
                 else :
                     print("\nChoose a new Pokemon to battle.")
                     for i, pokemon in enumerate(healthy_pokemons) :
                         print(i+1, ":", pokemon)
                     choice_pokemon = self.user_input("int", "Which Pokemon would you like to use? [type the number] ", range(1, len(healthy_pokemons)+1))
-                    print(f"\t{colors.GREEN}{healthy_pokemons[choice_pokemon-1]} has been selected!{colors.RESET}")
+                    print(f"\n{colors.GREEN}{healthy_pokemons[choice_pokemon-1]} has been selected!{colors.RESET}")
                     pokemon_battle = healthy_pokemons[choice_pokemon-1]
             
             # Opponent pokemon exhausted
             elif opponent_pokemon.hp <= 0 :
                 # Get experience
-                bonus = 1.5 if isinstance(opponent_trainer, Opponent) else 1
-                exp_gain = bonus * 5 * abs(pokemon_battle.level - opponent_pokemon.level + 1) * (1 - pokemon_battle.level / 100) ** 2
-                pokemon_battle.gain_exp(exp_gain)
+                exp_gain = pokemon_battle.gain_exp(opponent_pokemon, opponent_trainer)
                 print(f"\nYou defeated {opponent_pokemon}! {pokemon_battle.nickname} gained {exp_gain:.2f} exp!")
                 if isinstance(opponent_trainer, Opponent) :
                     available_pokemons = [pkmn for pkmn in opponent_trainer.pokemon_party if pkmn.hp > 0]
                     if len(available_pokemons) == 0 :
                         print(f"\n{colors.GREEN}You defeated the trainer {opponent_trainer.name}! You won {opponent_trainer.money}$!{colors.RESET}")
                         player.money += opponent_trainer.money
-                        outcome = "explore"
+                        self.outcome = "explore"
                         self.battle = False
                     else :
                         opponent_pokemon = random.choice(available_pokemons)
                         print(f"\n{colors.YELLOW}The trainer {opponent_trainer.name} sent out {opponent_pokemon}!{colors.RESET}", opponent_pokemon.get_stats_short())
                 else :
                     print(f"\n{colors.GREEN}You defeated the wild Pokemon!{colors.RESET}")
-                    outcome = "explore"
+                    self.outcome = "explore"
                     self.battle = False
             print("")
         print("====== BATTLE ENDS ======== ")
 
-        return outcome
+        return self.outcome
 
 if __name__ == "__main__" :
     print(locations_db)
