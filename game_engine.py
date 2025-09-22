@@ -94,7 +94,7 @@ class Story(State) :
         super().__init__(name)
         self.actions = ["Go to another city", "Go to the pokemon store",
                         "Go the the pokemon centre", "Go to the pokemon gym",
-                        "Exit the game"]
+                        "Show profile", "Exit the game"]
         self.current_location = "Pallet Town"
         self.game_map = nx.Graph()
         locations = [ "Pallet Town", "Viridian City", "Pewter City",
@@ -121,6 +121,7 @@ class Story(State) :
         self.game_map.add_edges_from(routes)
 
     def run(self, *args, **kargs) :
+        GameEngine.trainer.show_badges()
         print(f"\nYou are in {self.current_location}\n")
         print("These are your options: ")
         for i, action in enumerate(self.actions) :
@@ -146,6 +147,9 @@ class Story(State) :
             else :
                 print(f"\n{colors.RED}There is no gym in this location!{colors.RESET}")
                 self.choice = self
+        elif choice_action == 5 :
+            GameEngine.trainer.show_profile()
+            self.choice = self
         else :
             self.choice = exit_game
                 
@@ -376,9 +380,8 @@ class GymBattle(State) :
         if self.outcome == "pokemon_centre" :
             self.outcome = pokemon_centre
         else :
-            print(f"\n{colors.GREEN}You defeated the Gym Leader {self.gym.leader.name}! You won the badge {self.gym.badge}!{colors.RESET}")
-            if self.gym.badge not in GameEngine.trainer.badges :
-                GameEngine.trainer.badges.append(self.gym.badge)
+            print(f"\n{colors.GREEN}You defeated the Gym Leader {self.gym.leader.name}! You earned the reward {self.gym.reward}{colors.RESET}")
+            GameEngine.trainer.add_badge(self.gym.badge)
             GameEngine.trainer.money += self.gym.reward
             self.outcome = story
 
@@ -416,6 +419,7 @@ pokemon_centre = PokemonCentre("pokemon_centre")
 gym_battle = GymBattle("gym_battle")
 exit_game = Exit("exit")
 prof_oak = ProfOak()
+
 class GameEngine :
     trainer = None
 

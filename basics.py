@@ -219,6 +219,41 @@ class Player(PokemonTrainer) :
         else:
             self.stored_pokemon.append(pokemon)
 
+    def add_badge(self, badge:str) :
+        self.badges.append(badge)
+        print(f"\n{colors.GREEN}You earned the {badge} badge!{colors.RESET}")
+        self.show_badges()
+    
+    def show_badges(self) :
+        all_badges = {
+            "Earth Badge": "\033[38;5;94m",     # Brown
+            "Boulder Badge": "\033[90m",        # Grey
+            "Cascade Badge": "\033[94m",        # Blue
+            "Thunder Badge": "\033[93m",        # Yellow
+            "Rainbow Badge": "\033[95m",        # Magenta
+            "Soul Badge": "\033[96m",           # Cyan
+            "Marsh Badge": "\033[92m",          # Green
+            "Volcano Badge": "\033[91m",        # Red
+        }
+        badge_display = "\nYours badges:\n" + "=" * (len(all_badges)*2+1) + "\n"
+        for badge in all_badges.keys() :
+            if badge in self.badges :
+                badge_display += f" {all_badges[badge]}●{colors.RESET}"
+            else :
+                badge_display += " ○"
+        badge_display += " \n" + "=" * (len(all_badges)*2+1)
+        print(badge_display)
+
+    def show_profile(self) :
+        print(f"\nTrainer: {self.name}\nMoney: {self.money}$")
+        self.show_badges()
+        print("\nYour Pokemons: ")
+        for pkm in self.pokemon_party :
+            print(f" - {pkm.get_name_battle()} [{pkm.hp}/{pkm.acting_stats['hp']} HP] ({pkm.exp:.2f} EXP)")
+        print("\nYour inventory: ")
+        for item, quantity in self.inventory.items() :
+            print(f" - {item} x{quantity}")
+
 class Opponent(PokemonTrainer) :
     def __init__(self, location:str, name:str=None, pokemons:list=None) :
         super().__init__()
